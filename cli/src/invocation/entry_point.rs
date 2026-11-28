@@ -34,7 +34,7 @@ impl EntryPoint {
     ///
     /// Taking the arguments rather than reading `argv` is what lets a test
     /// call this at all; `main` passes the real ones.
-    #[must_use]
+    #[must_use = "main returns it as the process's exit code"]
     pub fn run(args: Vec<String>) -> ExitCode {
         match Args::try_parse_from(args) {
             Ok(args) => Self::execute(&args),
