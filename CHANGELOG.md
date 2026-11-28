@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-28
+
+Breaking, in three ways. `dry4rust-core`'s public API takes syn 3's types where
+0.5.0 took syn 2's. A configuration only TOML 1.1 allows is now read where 0.5.0
+passed it over. And a `dry4rust.toml`, a `[package.metadata.dry4rust]` table or
+a `.dry4rust-ignore.toml` that is there and cannot be read or parsed now fails
+the run with exit code 2, naming the file and what the parser said, where 0.5.0
+ran on the defaults without a word. Beyond those, the binary reports what 0.5.0
+reported -- the syn and toml migrations were each measured byte-identical over
+this family's repositories -- so no recorded fingerprint goes stale. The
+library also gathers its grouping under `groups::`, and `CliOverrides` keeps
+only what laying the command line over a configuration needs.
+
 ### Changed
 - **A configuration dry4rust cannot read is an error, never ignored.** A
   `dry4rust.toml`, a `Cargo.toml` or its `[package.metadata.dry4rust]` table,
@@ -49,6 +62,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `max_exact_duplicates = 0` and `exclude = ["\x62enches"]` gave `check` no
   ceiling and a pass before; it now gives the ceiling, and a duplicate fails
   the check.
+- **The grouping lives under `groups::`.** `duplicate_group`,
+  `duplication_stats` and `near_duplicate` move from the crate's top to
+  `groups::duplicate_group`, `groups::duplication_stats` and
+  `groups::near_duplicate`, beside `groups::findings`. Their types are
+  unchanged.
+
+### Added
+- `groups::findings::Findings`, the four kinds of group -- exact, near and
+  their sub-function counterparts -- held and filtered as one, which
+  `Analysis` runs its pipeline through.
+- `line_span::LineSpan`, the one count of the lines a unit spans, and
+  `rust::size_floor::SizeFloor`, the one rule holding a unit to its node and
+  line floors.
+- `cli::output::thousands_separated::ThousandsSeparated`, the count the text
+  report writes with a comma between each group of three digits.
+
+### Removed
+- `CliOverrides`'s eight getters. `apply_to` is what it is for, and the
+  `with_*` setters build it.
+- `cargo-dry4rust`'s `system::baseline_kind_record` module: the record of a
+  baseline entry's kind is private to `system::baseline_entry_record`, the one
+  file that uses it. The baseline format is unchanged.
 
 ## [0.5.0] - 2026-10-27
 
