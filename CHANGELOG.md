@@ -21,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one's own source -- at 10 and 25 nodes, text and JSON, with and without
   sub-function analysis, and at a similarity threshold of 0.5 -- is
   byte-identical before and after, so no recorded fingerprint goes stale.
+- **toml 1.** `cargo-dry4rust` reads and writes its TOML with toml 1.2.3 or
+  later instead of 0.8. Over the same repositories -- their `dry4rust.toml`
+  and manifests, an ignore file written, listed, applied and cleaned up, with
+  reasons holding quotes, a backslash, non-ASCII text, a newline and a tab,
+  or none, and a crate's `[package.metadata.dry4rust]` -- every output and
+  every ignore file written was byte-identical. What changes is a file that
+  only TOML 1.1 allows -- a `\x62` escape, a trailing comma in an inline
+  table: 0.8 could not parse it, so the file was passed over as though it
+  were not there; toml 1 reads it. A `dry4rust.toml` holding
+  `max_exact_duplicates = 0` and `exclude = ["\x62enches"]` gave `check` no
+  ceiling and a pass before; it now gives the ceiling, and a duplicate fails
+  the check.
 
 ## [0.5.0] - 2026-10-27
 
