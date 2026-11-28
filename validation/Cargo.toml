@@ -8,8 +8,8 @@
 # point its tests repeat, and `tests/<scenario>_scenario_tests.rs` pairs with it
 # and calls it, so paired-test-file holds here with nothing skipped and nothing
 # baselined. The harness the scenarios share -- `Fixture`, `DryBinary`,
-# `TextReport`, `DuplicateGroupFixture` -- sits beside them, each with a test
-# file of its own.
+# `TargetDirectory`, `TextReport`, `DuplicateGroupFixture` -- sits beside them,
+# each with a test file of its own.
 #
 # A workspace member rather than an excluded crate, so `cargo test` at the root
 # still runs every one of them, and the house rules judge it like the others.
@@ -39,11 +39,11 @@ path = "tests/all_tests.rs"
 cargo-dry4rust = { workspace = true }
 dry4rust-core = { workspace = true }
 assert_cmd = { workspace = true }
+serde_json = { workspace = true }
 tempfile = { workspace = true }
 
 [dev-dependencies]
 predicates = { workspace = true }
-serde_json = { workspace = true }
 
 # No `unsafe` in any target, tests included.
 [lints.rust]

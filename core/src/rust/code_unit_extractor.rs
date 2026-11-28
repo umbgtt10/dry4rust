@@ -162,7 +162,7 @@ impl<'ast> Visit<'ast> for CodeUnitExtractor {
         let trait_name = node
             .trait_
             .as_ref()
-            .map(|(_, path, _)| {
+            .map(|(path, _)| {
                 path.segments
                     .iter()
                     .map(|s| s.ident.to_string())
@@ -222,7 +222,7 @@ impl<'ast> Visit<'ast> for CodeUnitExtractor {
     }
 
     fn visit_expr_closure(&mut self, node: &'ast ExprClosure) {
-        let line_start = node.or1_token.span.start().line;
+        let line_start = node.inputs_begin.span.start().line;
         let line_end = match &*node.body {
             Expr::Block(eb) => eb.block.brace_token.span.close().end().line,
             other => other.span().end().line,

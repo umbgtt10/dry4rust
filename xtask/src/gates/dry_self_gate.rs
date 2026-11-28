@@ -90,9 +90,7 @@ impl Gate for DrySelfGate<'_> {
             Some(CEILING_EXCEEDED) => Err(GateFailure::DuplicationAdded {
                 baseline: self.baseline.clone(),
             }),
-            code => Err(GateFailure::Own {
-                reason: format!("exit code {code:?}"),
-            }),
+            exit_code => Err(GateFailure::CouldNotRun { exit_code }),
         }
     }
 }

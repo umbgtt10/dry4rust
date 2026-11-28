@@ -34,11 +34,11 @@ near-duplicate detection that no longer hides what exact detection reports. Adde
 baseline mode, and configuration that cannot hold an impossible threshold.
 
 The surrounding repository is under this family's house rules and gates: `cargo stern4rust`
-reports no offences with all twenty-four rules applied to every workspace member, none
+reports no offences with all thirty-nine rules applied to every workspace member, none
 skipped and nothing baselined -- the end-to-end scenario files pair with a thin scenario
 type each in `validation/src/` -- `cargo crap4rust` finds no function at or above 15, every
 source file has a mirrored test file, no file reaches 10 on `cargo iceberg4rust`, and
-`dry4rust` run on its own source finds nothing beyond the two near-duplicate groups its
+`dry4rust` run on its own source finds nothing beyond the one near-duplicate group its
 baseline records.
 
 Commands below are `cargo dry4rust`; the upstream `cargo dupes` spelling is gone.
@@ -467,9 +467,9 @@ Both gates are mandatory after any change under `src/` or `tests/`, and both run
 the same way on Windows, Linux and macOS:
 
 ```sh
-just stage1   # fmt, clippy under -D warnings across all targets, tests
+just stage1   # the lock synced, fmt, clippy under -D warnings across all targets, tests
 just stage2   # technology-free core, stern4rust, cargo-shear, dry4rust on itself,
-              # crap4rust, twin4rust, iceberg4rust
+              # crap4rust, twin4rust, iceberg4rust, cargo-deny
 ```
 
 Stage 1 is cargo built-ins only, so it works on a fresh checkout with none of the
@@ -477,10 +477,13 @@ tools below installed. Note that it lints **test targets too**
 (`--all-targets`) — combined with the `pedantic` and `nursery` groups that `core`,
 `cli` and `xtask` enable, that holds the test files to the same bar as the sources.
 
-Stage 2 is `cargo xtask stage2`, a real crate rather than a script, so the gate
-argument lists and failure messages are covered by its own integration tests.
-`xtask` is itself a workspace member and is gated like everything else — the
-crate that runs the gates is not exempt from them.
+Stage 2 is `cargo xtask stage2`, a real crate rather than a script. Its gates
+come from [`serge4rust`](https://crates.io/crates/serge4rust), the house's gates
+as a library, so their argument lists and failure messages are covered by
+serge4rust's own integration tests. `xtask` keeps the `main.rs` that configures
+them and the one gate of its own, the self-run of dry4rust, which its own tests
+cover. `xtask` is itself a workspace member and is gated like everything else —
+the crate that runs the gates is not exempt from them.
 
 Its first gate keeps the core technology-free: core's manifest names only
 proc-macro2, syn and thiserror, its crate root carries `#![no_std]` and
@@ -492,7 +495,9 @@ over `core/src` and `cli/src` -- the tests, the corpus, `validation/` and
 `xtask/` excluded by path -- with zero ceilings against
 `dry4rust-baseline.json`, at a floor of 25 AST nodes. A tool that enforces a
 check it does not pass is not worth installing. It needs nothing beyond cargo,
-which is why it is not in the table below.
+which is why it is not in the table below. Its last gate is `cargo deny`: the
+dependencies' advisories, licences and sources, checked last because the
+advisory database can turn it red with nothing in the repository changed.
 
 Everything the two stages need, none of which ships with cargo:
 
@@ -506,6 +511,7 @@ Everything the two stages need, none of which ships with cargo:
 | `cargo-twin4rust` | `cargo install cargo-twin4rust` | stage 2 |
 | `cargo-iceberg4rust` | `cargo install cargo-iceberg4rust` | stage 2 |
 | [`cargo-shear`](https://github.com/Boshen/cargo-shear) | `cargo install --locked cargo-shear --version 1.14.0` | stage 2 |
+| [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) | `cargo install --locked cargo-deny --version 0.20.2` | stage 2 |
 
 `cargo-llvm-cov` and `llvm-tools` are what the CRAP gate needs; without them it
 fails with a bare exit code that says nothing about a missing install.

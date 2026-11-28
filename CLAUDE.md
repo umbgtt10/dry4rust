@@ -59,8 +59,8 @@ a fresh checkout. It runs with `RUSTFLAGS=-D warnings` and
 Because `core`, `cli` and `xtask` set clippy's `pedantic` and `nursery` groups
 to warn, that combination is what holds the tests to the same bar as the
 sources. Every member forbids `unsafe` in every target, in a `[lints.rust]` of
-its own: core and xtask carry clippy tables of their own, and cargo does not
-combine those with workspace lints.
+its own: core, cli and xtask carry clippy tables of their own, and cargo does
+not combine those with workspace lints.
 
 `just stage1` starts with `just sync`: `cargo update`, every dependency to its
 newest compatible version, in the lock file only, while the tools are in
@@ -70,7 +70,7 @@ committed on its own. Breaking versions are a separate decision, not taken here.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
 other code, rather than a script. Its gates come from serge4rust, the house's
-gates as a library, taken from crates.io as `serge4rust = "0.3.2"`, and so do
+gates as a library, taken from crates.io as `serge4rust = "0.3.3"`, and so do
 the stage that runs them, the command runner, the failures, the crap4rust
 report and the commit scoring. Each gate is a `Gate` implementation constructed
 against a `CommandRunner` trait, so the argument lists and the failure messages
@@ -145,8 +145,9 @@ It checks with zero ceilings against
 it fails on what a change adds, not on what it inherited; a duplicate removed is
 admitted, a copy added to a recorded group is not. Exit 1 is the tool's own
 "ceiling exceeded" and reads as duplication added; anything else -- 2 for a
-configuration or a baseline it refused, cargo's 101 for a build that failed --
-is reported as the exit code, never as a verdict.
+configuration or a baseline it refused, cargo's 101 for a build that failed, or
+a signal -- is serge4rust's `CouldNotRun`, "could not run, exit code 2" or
+"could not run, terminated by signal", never a verdict.
 
 It counts only code units of 25 AST nodes or more. Below that sit units whose
 whole body is one call or one short struct literal -- accessors, two-field
@@ -167,11 +168,12 @@ ones, and at the same floor -- a baseline matches only at the floor it was
 recorded at:
 `cargo run --bin cargo-dry4rust -- dry4rust --path "$PWD" --exclude "$PWD/cli/tests" --exclude "$PWD/core/tests" --exclude "$PWD/fixture" --exclude "$PWD/validation" --exclude "$PWD/xtask" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
 
-All twenty-four of stern4rust's rules apply to every member -- `core`, `cli`,
-`validation` and `xtask` -- with nothing skipped, nothing selected, nothing
-baselined and nothing unconfigured. `stern4rust.toml` carries no `skip`, no
-`rules`, no `baseline` and no `[package.*]` section, and the report ends
-`baselined=0 ... rules_applied=24 rules_skipped=0 rules_unconfigured=0`.
+All thirty-nine of stern4rust's rules (cargo-stern4rust 0.24.0) apply to every
+member -- `core`, `cli`, `validation` and `xtask` -- with nothing skipped,
+nothing selected, nothing baselined and nothing unconfigured. `stern4rust.toml`
+carries no `skip`, no `rules`, no `baseline` and no `[package.*]` section, and
+the report ends
+`baselined=0 ... rules_applied=39 rules_skipped=0 rules_unconfigured=0`.
 `docs/header.txt` holds the four-line header every `.rs` file carries and
 `stern4rust.toml` names it -- in the config rather than the gate script, so a
 hand-run of `cargo stern4rust` checks exactly what the gate checks.
@@ -188,8 +190,9 @@ There is no stern baseline. `validation`'s tests drive the whole tool against
 than a file in `core/`. While `validation` had no `src/`, `paired-test-file`
 reported its ten scenario files; the rule was stood down with a `skip`, then
 held in a baseline. Both are gone. `validation/src/` holds the harness the
-scenarios share -- `Fixture`, `DryBinary`, `TextReport`, `DuplicateGroupFixture`,
-each with a test file of its own -- and one thin type per scenario:
+scenarios share -- `Fixture`, `DryBinary`, `TargetDirectory`, `TextReport`,
+`DuplicateGroupFixture`, each with a test file of its own -- and one thin type
+per scenario:
 `tests/check_scenario_tests.rs` pairs with `src/check_scenario.rs`, whose
 `CheckScenario` holds the entry point those tests repeat and call. A scenario
 added later gets the same pair -- a `src/<scenario>_scenario.rs` holding what
@@ -225,7 +228,8 @@ each became a struct in a file of its own with a mirrored test file --
 move is the one taken here: split the function.
 
 `iceberg4rust` runs at 10 rather than the default, and that one is a real bound
--- the worst file, `core/src/rust/code_unit_extractor.rs`, is 9.73.
+-- the worst file, `core/src/rust/code_unit_extractor.rs`, is 8.55 on
+cargo-iceberg4rust 0.5.0.
 
 cargo-deny runs **last**, and is the one gate that can turn red with nothing
 changed: its advisories come from the RustSec database, so a newly published
@@ -255,9 +259,13 @@ streamed output says which.
 `[workspace.metadata.ripe4rust]` in the root `Cargo.toml` declares the gates an
 upgrade has to pass -- `just stage1`, then `just stage2` -- so `cargo ripe4rust`
 can judge, for every upgrade the workspace could take, whether it is ripe, worth
-asking about, or not yet. `just ripe` runs `cargo ripe4rust plan`. The plan is
+asking about, or not yet. Its `published` names the library others depend on
+from crates.io, `dry4rust-core`; cli's library, `dry4rust_cli`, is kept for its
+own tests and is not one. `just ripe` runs `cargo ripe4rust plan`. The plan is
 information: it applies nothing, and nothing in it is applied without a decision
-of its own.
+of its own. An upgrade a gate turned red, or one the owner put off, is held in
+`[workspace.metadata.ripe4rust.pins]`, each pin with its reason and the day to
+look again; `cargo ripe4rust hold` writes the line.
 
 `cargo install cargo-ripe4rust`
 
