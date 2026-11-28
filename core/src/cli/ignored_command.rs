@@ -29,10 +29,10 @@ impl<'a> IgnoredCommand<'a> {
     ///
     /// # Errors
     ///
-    /// Never fails; the signature matches its siblings so the dispatcher can
-    /// treat every command alike.
+    /// Returns [`crate::cli::cli_error::CliError::Analysis`] if the ignore file
+    /// is there and cannot be read.
     pub fn run(&self) -> CliResult<CommandOutcome> {
-        let ignore_file = IgnoreFile::load(self.store, self.root);
+        let ignore_file = IgnoreFile::load(self.store, self.root)?;
         let mut out = String::new();
         if ignore_file.ignore().is_empty() {
             let _ = writeln!(out, "No ignored fingerprints.");

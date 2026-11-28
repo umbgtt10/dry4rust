@@ -87,7 +87,8 @@ impl Fixture {
         let files = Scanner::new(root)
             .scan_files(ports.sources)
             .expect("the fixture lists");
-        let ignore_file = IgnoreFile::load(ports.ignore, config.root());
+        let ignore_file =
+            IgnoreFile::load(ports.ignore, config.root()).expect("the fixture's ignore file reads");
         let baseline = BaselineFilter::load(ports.baseline, &config)
             .expect("the fixture names no baseline it lacks");
         let result = Analysis::analyze(

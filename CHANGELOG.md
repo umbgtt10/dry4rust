@@ -10,6 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **A configuration dry4rust cannot read is an error, never ignored.** A
+  `dry4rust.toml`, a `Cargo.toml` or its `[package.metadata.dry4rust]` table,
+  or a `.dry4rust-ignore.toml` that is there and cannot be read or parsed used
+  to be passed over as though it were not there: the run went ahead on the
+  defaults, every limit, exclusion and suppression it stated dropped without a
+  word, and `ignore` wrote a fresh file over the one it could not parse. Each
+  now fails the run with exit code 2, the code every other error already
+  takes, and a message naming the file and what the parser said --
+  `configuration <file>: <reason>` or `ignore file <file>: <reason>`. A file
+  that is not there still states nothing, and a manifest without the table
+  still configures nothing. A baseline was already refused this way and still
+  is. In `dry4rust-core`, `ConfigSource`'s two methods return
+  `Result<FileConfig, StorageFailure>` rather than `Option<FileConfig>` --
+  `Missing` for a file that is not there, `Failed` for one that cannot be read
+  -- `IgnoreFile::load` returns `Result<IgnoreFile, Error>`, and `Error` gains
+  `Config` and `Ignore`.
 - **syn 3.** `dry4rust-core` parses with syn 3.0.10 or later instead of syn 2,
   so building `cargo-dry4rust` compiles one syn -- the 3 that clap's, serde's
   and thiserror's derives already take -- rather than two. The library's

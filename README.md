@@ -311,8 +311,9 @@ exclude = ["tests"]
 | `max_near_percent` | `None` | For `check` subcommand: maximum allowed near-duplicate line percentage. Must be within `0.0..=100.0`. |
 
 A value outside the range its field allows fails the run with a message naming the field,
-and exits 2. A config file that cannot be read or parsed is passed over, because a project
-with no configuration looks the same.
+and exits 2. So does a `dry4rust.toml`, or a `Cargo.toml` with its `[package.metadata.dry4rust]`
+table, that is there and cannot be read or parsed: the message names the file and says what
+the parser said. Only a file that is not there states nothing.
 
 ## Ignoring Duplicates
 
@@ -335,7 +336,9 @@ $ cargo dry4rust report
 
 The ignore list is stored in `.dry4rust-ignore.toml` in the project root. When `cleanup`
 prunes the last entry it removes the file rather than leaving an empty one behind: an empty
-suppression list says exactly what no file says.
+suppression list says exactly what no file says. One that is there and cannot be read or
+parsed fails every command that reads it, naming the file and the parser's reason, and exits
+2 — `ignore` never writes over it.
 
 Entries whose fingerprint no longer matches anything go stale — after a refactor, or after
 an upgrade that changed the fingerprint format. `cleanup` prunes them:
@@ -408,7 +411,7 @@ change introduced:
 Exit codes:
 - **0** — Check passed (within thresholds)
 - **1** — Check failed (thresholds exceeded)
-- **2** — Error (no source files, invalid path, etc.)
+- **2** — Error (no source files, invalid path, a configuration, ignore file or baseline that cannot be read or parsed, etc.)
 
 ## What Gets Analyzed
 

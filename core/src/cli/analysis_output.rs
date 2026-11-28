@@ -58,7 +58,7 @@ impl AnalysisOutput {
             return Err(CliError::NoSourceFiles(config.root().clone()));
         }
 
-        let ignore_file = IgnoreFile::load(ports.ignore, config.root());
+        let ignore_file = IgnoreFile::load(ports.ignore, config.root())?;
         let baseline = BaselineFilter::load(ports.baseline, &config)?;
         let result = Analysis::analyze(
             analyzer,
@@ -79,10 +79,11 @@ impl AnalysisOutput {
     ///
     /// # Errors
     ///
-    /// Returns [`CliError::InvalidConfig`] when the configuration states a
-    /// value the tool cannot run under, [`CliError::NoSourceFiles`] when the
-    /// scan finds nothing to analyse, and [`CliError::Analysis`] when the
-    /// sources cannot be listed or the baseline cannot be read.
+    /// Returns [`CliError::InvalidConfig`] when a configuration file is there
+    /// and cannot be read, or states a value the tool cannot run under,
+    /// [`CliError::NoSourceFiles`] when the scan finds nothing to analyse, and
+    /// [`CliError::Analysis`] when the sources cannot be listed or the ignore
+    /// file or the baseline cannot be read.
     pub fn produce(
         analyzer: &dyn LanguageAnalyzer,
         ports: &Ports<'_>,

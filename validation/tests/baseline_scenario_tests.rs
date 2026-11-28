@@ -127,6 +127,29 @@ fn baseline_then_check_passes_on_what_was_inherited_and_fails_on_what_is_added()
 }
 
 #[test]
+fn check_over_a_baseline_that_does_not_parse_names_it_and_exits_two() {
+    // Arrange
+    let tmp = TempDir::new().expect("temp dir");
+    Fixture::duplicated_crate_in(&tmp);
+    fs::write(
+        tmp.path().join("dry4rust-baseline.json"),
+        "{ this is not json",
+    )
+    .expect("write");
+    let file = Fixture::root_of(tmp.path()).join("dry4rust-baseline.json");
+    let root = tmp.path().to_str().expect("utf-8 path");
+
+    // Act & Assert
+    BaselineScenario::command_in(root)
+        .args(["--baseline", "dry4rust-baseline.json", "check"])
+        .assert()
+        .code(2)
+        .stderr(str::contains(format!(
+            "Error: baseline {file}: key must be a string"
+        )));
+}
+
+#[test]
 fn is_empty_reports_a_recording_of_a_clean_codebase() {
     // Arrange
     let (_, result) = Fixture::analysed("no_dupes");

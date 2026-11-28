@@ -108,6 +108,52 @@ fn ignore_near_duplicate_workflow() {
 }
 
 #[test]
+fn ignore_over_an_ignore_file_that_does_not_parse_leaves_it_as_it_was() {
+    // Arrange
+    let tmp = TempDir::new().expect("temp dir");
+    let broken = "[[ignore]\nfingerprint = \"cafebabe00000001\"\n";
+    fs::write(tmp.path().join(".dry4rust-ignore.toml"), broken).expect("write");
+    let file = Fixture::root_of(tmp.path()).join(".dry4rust-ignore.toml");
+
+    // Act
+    IgnoreScenario::command_in(tmp.path())
+        .args(["ignore", "deadbeef12345678"])
+        .assert()
+        .code(2)
+        .stderr(str::contains(format!(
+            "Error: ignore file {file}: TOML parse error"
+        )));
+
+    // Assert
+    assert_eq!(
+        fs::read_to_string(tmp.path().join(".dry4rust-ignore.toml")).expect("still there"),
+        broken,
+        "adding to a file the tool cannot parse would write over every entry it holds"
+    );
+}
+
+#[test]
+fn ignored_over_an_ignore_file_that_does_not_parse_names_it_and_exits_two() {
+    // Arrange
+    let tmp = TempDir::new().expect("temp dir");
+    fs::write(
+        tmp.path().join(".dry4rust-ignore.toml"),
+        "[[ignore]\nfingerprint = \"cafebabe00000001\"\n",
+    )
+    .expect("write");
+    let file = Fixture::root_of(tmp.path()).join(".dry4rust-ignore.toml");
+
+    // Act & Assert
+    IgnoreScenario::command_in(tmp.path())
+        .args(["ignored"])
+        .assert()
+        .code(2)
+        .stderr(str::contains(format!(
+            "Error: ignore file {file}: TOML parse error"
+        )));
+}
+
+#[test]
 fn main_dispatches_the_ignore_subcommand_and_records_the_fingerprint() {
     // Arrange
     let tmp = TempDir::new().expect("temp dir");

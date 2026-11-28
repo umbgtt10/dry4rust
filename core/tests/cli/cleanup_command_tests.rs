@@ -56,6 +56,25 @@ fn run_outside_dry_run_takes_away_a_file_left_with_nothing_in_it() {
 }
 
 #[test]
+fn run_over_an_ignore_file_the_store_cannot_read_names_the_file_and_the_reason() {
+    // Arrange
+    let store = InMemoryIgnoreStore::unreadable("expected `=` at line 1");
+    let result = result_with(vec![], vec![], vec![], vec![]);
+
+    // Act
+    let outcome = CleanupCommand::new(&store, &root(), &result, false).run();
+
+    // Assert
+    let Err(error) = outcome else {
+        panic!("a file that cannot be read has not been found free of stale entries");
+    };
+    assert_eq!(
+        error.to_string(),
+        "ignore file /p/.dry4rust-ignore.toml: expected `=` at line 1"
+    );
+}
+
+#[test]
 fn run_with_nothing_stale_says_so_and_saves_nothing() {
     // Arrange
     let store = InMemoryIgnoreStore::new();

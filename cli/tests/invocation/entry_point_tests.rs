@@ -87,6 +87,37 @@ fn run_over_a_crate_within_its_ceilings_exits_zero() {
 }
 
 #[test]
+fn run_over_a_dry4rust_toml_it_cannot_parse_exits_two() {
+    // Arrange
+    let tmp = duplicated_crate();
+    fs::write(
+        tmp.path().join("dry4rust.toml"),
+        "max_exact_duplicates = = 0\n",
+    )
+    .expect("write");
+    let root = tmp.path().to_str().expect("utf-8").to_owned();
+
+    // Act
+    let code = EntryPoint::run(argv(&[
+        "cargo-dry4rust",
+        "dry4rust",
+        "--path",
+        &root,
+        "check",
+        "--max-exact",
+        "1",
+    ]));
+
+    // Assert
+    assert_eq!(
+        code,
+        ExitCode::from(2),
+        "a configuration the tool cannot parse is an error it could not run \
+         through, never a pass under the defaults"
+    );
+}
+
+#[test]
 fn run_over_a_request_for_help_exits_zero() {
     // Arrange
     let args = ["cargo-dry4rust", "dry4rust", "--help"];

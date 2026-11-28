@@ -5,10 +5,14 @@
 
 use alloc::string::String;
 use alloc::vec::Vec;
+use core::result::Result as StdResult;
 
 use crate::analysis_config::AnalysisConfig;
+use crate::error::Error;
 use crate::error::Result;
+use crate::file_config::FileConfig;
 use crate::source_path::SourcePath;
+use crate::storage_failure::StorageFailure;
 use crate::threshold::Threshold;
 use crate::traits::config_source::ConfigSource;
 
@@ -79,33 +83,29 @@ impl Config {
     /// 3. `[package.metadata.dry4rust]` in Cargo.toml
     /// 4. Defaults
     ///
-    /// A file that cannot be read or parsed is passed over, because a project
-    /// with no configuration is the ordinary case and looks the same. A file
-    /// that parses and then states an impossible value is not passed over:
-    /// the caller asked for something the tool cannot do, and saying so is
-    /// the only way they find out.
+    /// A file that is not there states nothing, because a project with no
+    /// configuration is the ordinary case. A file that is there and cannot be
+    /// read or parsed is not passed over, and neither is one that parses and
+    /// then states an impossible value: either way the caller asked for
+    /// something the tool would not do, and saying so is the only way they
+    /// find out.
     ///
     /// # Errors
     ///
-    /// Returns [`crate::error::Error::InvalidConfig`] naming the first field
-    /// whose value falls outside the range it allows.
+    /// Returns [`Error::Config`] naming the file and what refused it when
+    /// one is there and cannot be read as configuration, and
+    /// [`Error::InvalidConfig`] naming the first field whose value falls
+    /// outside the range it allows.
     pub fn load(source: &dyn ConfigSource, root: &SourcePath) -> Result<Self> {
-        let mut config = Self {
+        let config = Self {
             root: root.clone(),
             ..Default::default()
         };
-
-        // Cargo.toml metadata first: the lowest-priority file config
-        if let Some(file_config) = source.package_metadata(&root.join(MANIFEST_FILE)) {
-            config = file_config.apply_to(config)?;
-        }
-
-        // dry4rust.toml wins over it
-        if let Some(file_config) = source.file_config(&root.join(CONFIG_FILE)) {
-            config = file_config.apply_to(config)?;
-        }
-
-        Ok(config)
+        let manifest = root.join(MANIFEST_FILE);
+        let config =
+            Self::stated(&manifest, source.package_metadata(&manifest))?.apply_to(config)?;
+        let file = root.join(CONFIG_FILE);
+        Self::stated(&file, source.file_config(&file))?.apply_to(config)
     }
 
     /// Extract the parsing-relevant subset of the configuration.
@@ -268,6 +268,20 @@ impl Config {
         Self {
             sub_function,
             ..self
+        }
+    }
+
+    fn stated(
+        file: &SourcePath,
+        read: StdResult<FileConfig, StorageFailure>,
+    ) -> Result<FileConfig> {
+        match read {
+            Ok(stated) => Ok(stated),
+            Err(StorageFailure::Missing(_)) => Ok(FileConfig::default()),
+            Err(StorageFailure::Failed(problem)) => Err(Error::Config {
+                path: file.clone(),
+                problem,
+            }),
         }
     }
 }

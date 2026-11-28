@@ -5,6 +5,7 @@
 
 use dry4rust::file_config::FileConfig;
 use dry4rust::source_path::SourcePath;
+use dry4rust::storage_failure::StorageFailure;
 use dry4rust::traits::config_source::ConfigSource;
 use std::collections::BTreeMap;
 
@@ -14,6 +15,7 @@ use std::collections::BTreeMap;
 pub struct InMemoryConfigSource {
     files: BTreeMap<SourcePath, FileConfig>,
     manifests: BTreeMap<SourcePath, FileConfig>,
+    unreadable: BTreeMap<SourcePath, String>,
 }
 
 impl InMemoryConfigSource {
@@ -35,14 +37,35 @@ impl InMemoryConfigSource {
         manifests.insert(SourcePath::new(String::from(path)), config);
         Self { manifests, ..self }
     }
+
+    #[must_use]
+    pub fn with_unreadable(self, path: &str, reason: &str) -> Self {
+        let mut unreadable = self.unreadable;
+        unreadable.insert(SourcePath::new(String::from(path)), String::from(reason));
+        Self { unreadable, ..self }
+    }
+
+    fn held(
+        &self,
+        stated: &BTreeMap<SourcePath, FileConfig>,
+        path: &SourcePath,
+    ) -> Result<FileConfig, StorageFailure> {
+        if let Some(reason) = self.unreadable.get(path) {
+            return Err(StorageFailure::Failed(reason.clone()));
+        }
+        stated
+            .get(path)
+            .cloned()
+            .ok_or_else(|| StorageFailure::Missing(String::from("no such file")))
+    }
 }
 
 impl ConfigSource for InMemoryConfigSource {
-    fn file_config(&self, file: &SourcePath) -> Option<FileConfig> {
-        self.files.get(file).cloned()
+    fn file_config(&self, file: &SourcePath) -> Result<FileConfig, StorageFailure> {
+        self.held(&self.files, file)
     }
 
-    fn package_metadata(&self, manifest: &SourcePath) -> Option<FileConfig> {
-        self.manifests.get(manifest).cloned()
+    fn package_metadata(&self, manifest: &SourcePath) -> Result<FileConfig, StorageFailure> {
+        self.held(&self.manifests, manifest)
     }
 }

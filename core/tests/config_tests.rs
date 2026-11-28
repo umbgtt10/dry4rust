@@ -52,6 +52,53 @@ fn default_returns_the_documented_thresholds() {
 }
 
 #[test]
+fn load_over_a_dry4rust_toml_the_source_cannot_read_names_the_file_and_the_reason() {
+    // Arrange
+    let source = InMemoryConfigSource::new()
+        .with_package_metadata(
+            "/p/Cargo.toml",
+            FileConfig::default().with_min_nodes(Some(15)),
+        )
+        .with_unreadable("/p/dry4rust.toml", "expected `=` at line 1");
+
+    // Act
+    let outcome = Config::load(&source, &root());
+
+    // Assert
+    assert_eq!(
+        outcome
+            .expect_err("a file that is there and cannot be read is not a file that is absent")
+            .to_string(),
+        "configuration /p/dry4rust.toml: expected `=` at line 1"
+    );
+}
+
+#[test]
+fn load_over_a_manifest_the_source_cannot_read_names_it_and_the_reason() {
+    // Arrange
+    let source = InMemoryConfigSource::new()
+        .with_unreadable(
+            "/p/Cargo.toml",
+            "invalid type: string \"many\", expected usize",
+        )
+        .with_file_config(
+            "/p/dry4rust.toml",
+            FileConfig::default().with_min_nodes(Some(25)),
+        );
+
+    // Act
+    let outcome = Config::load(&source, &root());
+
+    // Assert
+    assert_eq!(
+        outcome
+            .expect_err("a metadata table the tool cannot read is not an absent one")
+            .to_string(),
+        "configuration /p/Cargo.toml: invalid type: string \"many\", expected usize"
+    );
+}
+
+#[test]
 fn load_over_a_stated_value_out_of_range_is_rejected() {
     // Arrange
     let source = InMemoryConfigSource::new().with_file_config(

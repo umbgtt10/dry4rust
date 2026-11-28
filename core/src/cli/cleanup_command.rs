@@ -46,10 +46,11 @@ impl<'a> CleanupCommand<'a> {
     ///
     /// # Errors
     ///
-    /// Returns [`crate::cli::cli_error::CliError::Io`] if the ignore file
-    /// cannot be written.
+    /// Returns [`crate::cli::cli_error::CliError::Analysis`] if the ignore file
+    /// is there and cannot be read, and [`crate::cli::cli_error::CliError::Io`]
+    /// if it cannot be written.
     pub fn run(&self) -> CliResult<CommandOutcome> {
-        let ignore_file = IgnoreFile::load(self.store, self.root);
+        let ignore_file = IgnoreFile::load(self.store, self.root)?;
         let taken;
 
         let report = if self.dry_run {
