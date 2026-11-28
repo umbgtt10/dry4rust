@@ -38,7 +38,7 @@ and does not submit to it is an argument against itself.
 
 ## Current Baseline
 
-Version 0.4.0. Forked, cleaned, corrected, and under the family's gates -- its own included.
+Version 0.5.0. Forked, cleaned, corrected, and under the family's gates -- its own included.
 
 - Exact and near-duplicate detection over functions, methods and closures
 - Optional sub-function analysis: if-branches, match arms, loop bodies,
@@ -53,35 +53,30 @@ Version 0.4.0. Forked, cleaned, corrected, and under the family's gates -- its o
   added, with the suppressed count in every summary
 - Configuration from defaults, `dry4rust.toml`, `[package.metadata.dry4rust]`
   and CLI flags, with every ranged value carrying its range in its type
-- 657 tests (477 core, 109 validation, 71 xtask); `stern4rust` clean with all
-  22 rules applied to every member, none skipped and nothing baselined --
-  `validation`'s scenario files pair with a scenario type each in its `src/`;
-  `dry4rust`, built from this checkout, finding nothing in its own source
-  beyond a two-group baseline; `crap4rust` clean at 15 with no override; every
-  source file mirrored; no file at or above 10 on `iceberg4rust`
+- Two published crates: `dry4rust-core`, the analysis, `no_std` and free of
+  every technology, and `cargo-dry4rust`, the command and its adapters
+- 783 tests (564 core, 101 cli, 109 validation, 9 xtask); `stern4rust` clean
+  with all 39 rules applied to every member, none skipped and nothing
+  baselined -- `validation`'s scenario files pair with a scenario type each in
+  its `src/`; `dry4rust`, built from this checkout, finding nothing in its own
+  source beyond a one-group baseline; `crap4rust` clean at 15 with no override;
+  every source file mirrored; no file at or above 10 on `iceberg4rust`;
+  `cargo-shear` finding no unused dependency and `cargo-deny` no advisory, no
+  refused licence and no foreign source
 - Gates run as `just stage1` / `just stage2` on Windows, Linux and macOS, and CI
   runs those same two commands on all three
 
 `cargo-dry4rust` 0.1.0 is on crates.io as a name placeholder. 0.2.0 is the
-first release with an engine in it and was published on 2026-08-24. 0.3.0 is
-published too. 0.4.0 is prepared here and not yet published. None of them has a
-GitHub release page.
+first release with an engine in it and was published on 2026-08-24. 0.3.0,
+0.4.0 and 0.5.0 are published too, 0.5.0 with `dry4rust-core` beside it, and
+every release from 0.1.0 on has a GitHub release page.
 
 ## What is left
 
-**1. Publish 0.4.0.** 0.2.0 went out on 2026-08-24 with the reason that had
-been building for it: four correctness fixes the incumbent does not have -- an
-exact size bound, aligned sequence children, a fingerprint format that survives
-a toolchain upgrade, and near-duplicate detection that no longer hides what
-exact detection reports -- plus baseline mode, which is what makes any of it
-adoptable on a codebase that has the problem. 0.3.0 and 0.4.0 add nothing to
-that; they change how the gates are run and what the library's signatures
-return. No release has a GitHub release page yet.
-
-**2. Semantic redundancy detection.** The direction above. Two functions with
+**Semantic redundancy detection.** The direction above. Two functions with
 the same behaviour and different structure -- a `for` loop accumulating a sum
 against an `iter().sum()`, a hand-rolled `match` against an `unwrap_or`. This
-is the work the fork exists for, and it is deliberately last, because it
+is the work the fork exists for, and it waited deliberately, because it
 depends on the engine underneath being trustworthy.
 
 ## Deferred Ideas

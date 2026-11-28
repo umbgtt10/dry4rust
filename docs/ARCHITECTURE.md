@@ -165,7 +165,7 @@ And in `cli/src`, the crate that talks to the machine:
 
 ```rust
 pub struct CodeUnit {
-    pub kind: CodeUnitKind,       // Function, Method, Closure, IfBranch, MatchArm, LoopBody, Block
+    pub kind: CodeUnitKind,       // Function, Method, TraitImplBlock, Closure, IfBranch, MatchArm, LoopBody, Block
     pub name: String,
     pub file: SourcePath,
     pub line_start: usize,
@@ -206,7 +206,7 @@ extracted fragment can be compared against another extracted fragment.
 
 ## CLI layer
 
-`cli`'s `main` is eleven lines: it hands `argv` to `EntryPoint::run` and
+`cli`'s `main` is one call: it hands `argv` to `EntryPoint::run` and
 returns the `ExitCode` that comes back. `Args` maps the arguments to a run --
 which root, which command, which overrides, which format -- and `EntryPoint`
 composes it: the analyzer, the root as a `SourcePath`, the reporter `--format`

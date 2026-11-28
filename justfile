@@ -39,11 +39,13 @@ stage1: sync
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# The technology-free core, house rules, dependencies, duplication, CRAP,
-# mirrored tests and file risk, run in that order. The core's gate runs first
-# because its fix moves code into cli; stern runs next because its corrections
-# are renames, file moves and directory splits: a layout it is about to reject
-# is one the others would have measured for nothing.
+# The technology-free core, house rules, unused dependencies, duplication, CRAP,
+# mirrored tests, file risk and the dependencies' advisories, licences and
+# sources, run in that order. The core's gate runs first because its fix moves
+# code into cli; stern runs next because its corrections are renames, file moves
+# and directory splits: a layout it is about to reject is one the others would
+# have measured for nothing. cargo-deny runs last: the advisory database can turn
+# it red with nothing here changed.
 stage2:
     cargo xtask stage2
 

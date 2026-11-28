@@ -23,7 +23,8 @@ name = "dry4rust"
 path = "src/lib.rs"
 
 # The technology-free analysis: no file system, process, clap, serde or
-# walkdir. xtask's boundary gate holds this list to an allow-list.
+# walkdir. Stage 2's technology-free gate, serge4rust's, holds this list to an
+# allow-list.
 [dependencies]
 proc-macro2 = { workspace = true }
 syn = { workspace = true }

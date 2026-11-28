@@ -3,7 +3,7 @@
 What each version added, newest first. Upstream's releases are included, under
 their own heading, because the engine they built is the engine this tool runs.
 
-## Unreleased
+## Version 0.5.0
 
 A plain constructor is no longer a code unit: a method in an inherent impl whose
 whole body builds its own type from its parameters fingerprints as the struct's

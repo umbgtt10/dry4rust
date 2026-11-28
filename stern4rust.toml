@@ -22,7 +22,7 @@
 # header rule that compares against one file needs one header.
 header-file = "docs/header.txt"
 
-# Every rule applies to every member -- core, validation and xtask -- with
+# Every rule applies to every member -- core, cli, validation and xtask -- with
 # nothing skipped, nothing selected, nothing baselined and no package given a
 # section of its own. validation included: its scenario files pair with
 # src/<scenario>_scenario.rs, the entry point each one calls, so

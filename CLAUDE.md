@@ -59,8 +59,8 @@ a fresh checkout. It runs with `RUSTFLAGS=-D warnings` and
 Because `core`, `cli` and `xtask` set clippy's `pedantic` and `nursery` groups
 to warn, that combination is what holds the tests to the same bar as the
 sources. Every member forbids `unsafe` in every target, in a `[lints.rust]` of
-its own: core and xtask carry clippy tables of their own, and cargo does not
-combine those with workspace lints.
+its own: core, cli and xtask carry clippy tables of their own, and cargo does
+not combine those with workspace lints.
 
 `just stage1` starts with `just sync`: `cargo update`, every dependency to its
 newest compatible version, in the lock file only, while the tools are in
@@ -167,11 +167,12 @@ ones, and at the same floor -- a baseline matches only at the floor it was
 recorded at:
 `cargo run --bin cargo-dry4rust -- dry4rust --path "$PWD" --exclude "$PWD/cli/tests" --exclude "$PWD/core/tests" --exclude "$PWD/fixture" --exclude "$PWD/validation" --exclude "$PWD/xtask" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
 
-All twenty-four of stern4rust's rules apply to every member -- `core`, `cli`,
-`validation` and `xtask` -- with nothing skipped, nothing selected, nothing
-baselined and nothing unconfigured. `stern4rust.toml` carries no `skip`, no
-`rules`, no `baseline` and no `[package.*]` section, and the report ends
-`baselined=0 ... rules_applied=24 rules_skipped=0 rules_unconfigured=0`.
+All thirty-nine of stern4rust's rules (cargo-stern4rust 0.24.0) apply to every
+member -- `core`, `cli`, `validation` and `xtask` -- with nothing skipped,
+nothing selected, nothing baselined and nothing unconfigured. `stern4rust.toml`
+carries no `skip`, no `rules`, no `baseline` and no `[package.*]` section, and
+the report ends
+`baselined=0 ... rules_applied=39 rules_skipped=0 rules_unconfigured=0`.
 `docs/header.txt` holds the four-line header every `.rs` file carries and
 `stern4rust.toml` names it -- in the config rather than the gate script, so a
 hand-run of `cargo stern4rust` checks exactly what the gate checks.
@@ -225,7 +226,8 @@ each became a struct in a file of its own with a mirrored test file --
 move is the one taken here: split the function.
 
 `iceberg4rust` runs at 10 rather than the default, and that one is a real bound
--- the worst file, `core/src/rust/code_unit_extractor.rs`, is 9.73.
+-- the worst file, `core/src/rust/code_unit_extractor.rs`, is 8.55 on
+cargo-iceberg4rust 0.5.0.
 
 cargo-deny runs **last**, and is the one gate that can turn red with nothing
 changed: its advisories come from the RustSec database, so a newly published
