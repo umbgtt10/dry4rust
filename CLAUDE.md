@@ -259,7 +259,9 @@ upgrade has to pass -- `just stage1`, then `just stage2` -- so `cargo ripe4rust`
 can judge, for every upgrade the workspace could take, whether it is ripe, worth
 asking about, or not yet. `just ripe` runs `cargo ripe4rust plan`. The plan is
 information: it applies nothing, and nothing in it is applied without a decision
-of its own.
+of its own. An upgrade a gate turned red, or one the owner put off, is held in
+`[workspace.metadata.ripe4rust.pins]`, each pin with its reason and the day to
+look again; `cargo ripe4rust hold` writes the line.
 
 `cargo install cargo-ripe4rust`
 

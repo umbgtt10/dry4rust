@@ -57,3 +57,7 @@ reasons = { proc-macro2 = "declared for its span-locations feature: core reads l
 # What validates an upgrade, for `cargo ripe4rust`: the two stages, in order.
 [workspace.metadata.ripe4rust]
 gates = ["just stage1", "just stage2"]
+
+# What ripe4rust is told to hold, each with the reason and the day to look again.
+[workspace.metadata.ripe4rust.pins]
+rust = { reason = "just stage1 red on 1.100.1: clippy::double_must_use under -D warnings, cli/src/invocation/entry_point.rs:38: this function has a #[must_use] attribute with no message, but returns a type already considered as #[must_use]", review = "2026-12-12" }
