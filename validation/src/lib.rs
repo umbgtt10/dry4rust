@@ -16,4 +16,5 @@ pub mod options_scenario;
 pub mod pipeline_scenario;
 pub mod report_scenario;
 pub mod stats_scenario;
+pub mod target_directory;
 pub mod text_report;

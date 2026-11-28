@@ -190,8 +190,9 @@ There is no stern baseline. `validation`'s tests drive the whole tool against
 than a file in `core/`. While `validation` had no `src/`, `paired-test-file`
 reported its ten scenario files; the rule was stood down with a `skip`, then
 held in a baseline. Both are gone. `validation/src/` holds the harness the
-scenarios share -- `Fixture`, `DryBinary`, `TextReport`, `DuplicateGroupFixture`,
-each with a test file of its own -- and one thin type per scenario:
+scenarios share -- `Fixture`, `DryBinary`, `TargetDirectory`, `TextReport`,
+`DuplicateGroupFixture`, each with a test file of its own -- and one thin type
+per scenario:
 `tests/check_scenario_tests.rs` pairs with `src/check_scenario.rs`, whose
 `CheckScenario` holds the entry point those tests repeat and call. A scenario
 added later gets the same pair -- a `src/<scenario>_scenario.rs` holding what

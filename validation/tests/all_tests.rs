@@ -16,4 +16,5 @@ pub mod options_scenario_tests;
 pub mod pipeline_scenario_tests;
 pub mod report_scenario_tests;
 pub mod stats_scenario_tests;
+pub mod target_directory_tests;
 pub mod text_report_tests;
