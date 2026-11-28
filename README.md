@@ -470,7 +470,7 @@ Both gates are mandatory after any change under `src/` or `tests/`, and both run
 the same way on Windows, Linux and macOS:
 
 ```sh
-just stage1   # the lock synced, fmt, clippy under -D warnings across all targets, tests
+just stage1   # fmt, clippy under -D warnings across all targets, tests
 just stage2   # technology-free core, stern4rust, cargo-shear, dry4rust on itself,
               # crap4rust, twin4rust, iceberg4rust, cargo-deny
 ```
