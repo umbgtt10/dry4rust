@@ -10,7 +10,7 @@ use validation::dry_binary::DryBinary;
 use validation::fixture::Fixture;
 
 #[test]
-fn command_finds_the_built_binary_beside_the_test_binary() {
+fn command_finds_the_built_binary_above_the_test_binary() {
     // Arrange & Act & Assert
     DryBinary::command()
         .arg("--help")
