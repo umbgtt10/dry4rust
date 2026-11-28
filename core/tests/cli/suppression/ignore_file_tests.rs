@@ -60,7 +60,7 @@ fn load_over_a_root_with_no_ignore_file_returns_an_empty_one() {
     let store = InMemoryIgnoreStore::new();
 
     // Act
-    let ignore = IgnoreFile::load(&store, &root());
+    let ignore = IgnoreFile::load(&store, &root()).expect("an absent file is an empty one");
 
     // Assert
     assert!(
@@ -71,17 +71,22 @@ fn load_over_a_root_with_no_ignore_file_returns_an_empty_one() {
 }
 
 #[test]
-fn load_over_a_store_that_cannot_read_it_returns_an_empty_one() {
+fn load_over_a_store_that_cannot_read_it_names_the_file_and_the_reason() {
     // Arrange
     let store = InMemoryIgnoreStore::unreadable("expected `=` at line 1");
 
     // Act
-    let ignore = IgnoreFile::load(&store, &root());
+    let outcome = IgnoreFile::load(&store, &root());
 
     // Assert
-    assert!(
-        ignore.ignore().is_empty(),
-        "a file the tool cannot read suppresses nothing, as it always has"
+    assert_eq!(
+        outcome
+            .expect_err(
+                "a file that is there and cannot be read is not an empty one: \
+                 every suppression it holds would come back as a finding"
+            )
+            .to_string(),
+        "ignore file /project/.dry4rust-ignore.toml: expected `=` at line 1"
     );
 }
 
@@ -202,7 +207,9 @@ fn save_of_an_emptied_file_asks_the_store_to_take_it_away() {
     suppressing(&[(fp, None)])
         .save(&store, &root())
         .expect("the first save writes it");
-    let (emptied, _) = IgnoreFile::load(&store, &root()).without(&fp.to_hex());
+    let (emptied, _) = IgnoreFile::load(&store, &root())
+        .expect("the file just saved reads")
+        .without(&fp.to_hex());
 
     // Act
     emptied

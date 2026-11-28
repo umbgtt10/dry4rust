@@ -8,6 +8,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::cli::suppression::ignore_entry::IgnoreEntry;
+use crate::error::Error;
 use crate::fingerprint::Fingerprint;
 use crate::groups::duplicate_group::DuplicateGroup;
 use crate::source_path::SourcePath;
@@ -32,16 +33,25 @@ impl IgnoreFile {
         Self { ignore }
     }
 
-    /// Read it from `store`, or an empty one if there is nothing readable
-    /// there.
+    /// Read it from `store`, or an empty one if there is none there.
     ///
     /// Unlike a baseline, an absent ignore file is the ordinary case: most
     /// projects suppress nothing, and that is indistinguishable from a project
-    /// that has not started yet. One the store cannot read or parse is passed
-    /// over the same way.
-    #[must_use]
-    pub fn load(store: &dyn IgnoreStore, root: &SourcePath) -> Self {
-        store.load(&Self::path_in(root)).unwrap_or_default()
+    /// that has not started yet. One that is there and cannot be read or
+    /// parsed is not passed over: read as empty, every suppression it holds
+    /// would come back as a finding, and `ignore` would write over it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Ignore`] naming the file and what the store said when
+    /// it is there and cannot be read.
+    pub fn load(store: &dyn IgnoreStore, root: &SourcePath) -> Result<Self, Error> {
+        let path = Self::path_in(root);
+        match store.load(&path) {
+            Ok(file) => Ok(file),
+            Err(StorageFailure::Missing(_)) => Ok(Self::default()),
+            Err(StorageFailure::Failed(problem)) => Err(Error::Ignore { path, problem }),
+        }
     }
 
     /// Whether this fingerprint is suppressed.

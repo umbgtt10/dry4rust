@@ -194,8 +194,9 @@ fn save_of_an_emptied_file_takes_it_away_rather_than_writing_an_empty_list() {
     suppressing(&[(fp, None)])
         .save(&TomlIgnoreStore::new(), &source_path(tmp.path()))
         .expect("the first save writes it");
-    let (emptied, _) =
-        IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path())).without(&fp.to_hex());
+    let (emptied, _) = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+        .expect("the file just written reads")
+        .without(&fp.to_hex());
 
     // Act
     emptied
@@ -224,7 +225,8 @@ fn save_then_load_returns_what_was_recorded() {
     ignore
         .save(&TomlIgnoreStore::new(), &source_path(tmp.path()))
         .unwrap();
-    let loaded = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()));
+    let loaded = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+        .expect("the file just written reads");
 
     // Assert
     assert_eq!(loaded.ignore().len(), 1);

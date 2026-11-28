@@ -5,13 +5,15 @@
 
 use crate::file_config::FileConfig;
 use crate::source_path::SourcePath;
+use crate::storage_failure::StorageFailure;
 
 // Configuration as the two files that can state it spell it: a `dry4rust.toml`,
-// and the `[package.metadata.dry4rust]` table of a `Cargo.toml`. `None` when the
-// file is absent or cannot be read as configuration -- a project with none is
-// the ordinary case, and looks the same.
+// and the `[package.metadata.dry4rust]` table of a `Cargo.toml`. `Missing` when
+// the file is not there, and a manifest without the table states nothing; a
+// file that is there and cannot be read, parsed or taken as configuration is
+// `Failed`, in the words of whatever refused it.
 pub trait ConfigSource {
-    fn file_config(&self, file: &SourcePath) -> Option<FileConfig>;
+    fn file_config(&self, file: &SourcePath) -> Result<FileConfig, StorageFailure>;
 
-    fn package_metadata(&self, manifest: &SourcePath) -> Option<FileConfig>;
+    fn package_metadata(&self, manifest: &SourcePath) -> Result<FileConfig, StorageFailure>;
 }

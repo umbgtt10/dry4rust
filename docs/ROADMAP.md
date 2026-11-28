@@ -38,7 +38,7 @@ and does not submit to it is an argument against itself.
 
 ## Current Baseline
 
-Version 0.5.0. Forked, cleaned, corrected, and under the family's gates -- its own included.
+Version 0.6.0. Forked, cleaned, corrected, and under the family's gates -- its own included.
 
 - Exact and near-duplicate detection over functions, methods and closures
 - Optional sub-function analysis: if-branches, match arms, loop bodies,
@@ -52,10 +52,11 @@ Version 0.5.0. Forked, cleaned, corrected, and under the family's gates -- its o
 - Baseline mode: record inherited duplication so `check` fails on what is
   added, with the suppressed count in every summary
 - Configuration from defaults, `dry4rust.toml`, `[package.metadata.dry4rust]`
-  and CLI flags, with every ranged value carrying its range in its type
+  and CLI flags, with every ranged value carrying its range in its type, and a
+  file that is there and cannot be read or parsed refused by name
 - Two published crates: `dry4rust-core`, the analysis, `no_std` and free of
   every technology, and `cargo-dry4rust`, the command and its adapters
-- 789 tests (566 core, 101 cli, 113 validation, 9 xtask); `stern4rust` clean
+- 803 tests (572 core, 105 cli, 117 validation, 9 xtask); `stern4rust` clean
   with all 39 rules applied to every member, none skipped and nothing
   baselined -- `validation`'s scenario files pair with a scenario type each in
   its `src/`; `dry4rust`, built from this checkout, finding nothing in its own
@@ -68,8 +69,8 @@ Version 0.5.0. Forked, cleaned, corrected, and under the family's gates -- its o
 
 `cargo-dry4rust` 0.1.0 is on crates.io as a name placeholder. 0.2.0 is the
 first release with an engine in it and was published on 2026-08-24. 0.3.0,
-0.4.0 and 0.5.0 are published too, 0.5.0 with `dry4rust-core` beside it, and
-every release from 0.1.0 on has a GitHub release page.
+0.4.0, 0.5.0 and 0.6.0 are published too, from 0.5.0 on with `dry4rust-core`
+beside it, and every release from 0.1.0 on has a GitHub release page.
 
 ## What is left
 

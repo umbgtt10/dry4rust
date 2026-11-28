@@ -10,6 +10,8 @@ use dry4rust::threshold::Threshold;
 use dry4rust_cli::system::toml_config_source::TomlConfigSource;
 use std::fs;
 use tempfile::TempDir;
+use toml::Table;
+use toml::from_str;
 
 #[test]
 fn config_with_exclude_tests() {
@@ -235,6 +237,49 @@ fn load_no_config_files() {
 }
 
 #[test]
+fn load_over_a_dry4rust_toml_it_cannot_read_names_the_file() {
+    // Arrange
+    let tmp = TempDir::new().unwrap();
+    fs::create_dir(tmp.path().join("dry4rust.toml")).unwrap();
+    let file = source_path(tmp.path()).join("dry4rust.toml");
+
+    // Act
+    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+
+    // Assert
+    let message = outcome
+        .expect_err("a file that is there and cannot be read is not a file that is absent")
+        .to_string();
+    assert!(
+        message.starts_with(&format!("configuration {file}: ")),
+        "{message}"
+    );
+}
+
+#[test]
+fn load_over_a_manifest_that_is_not_toml_names_it_and_what_the_parser_said() {
+    // Arrange
+    let tmp = TempDir::new().unwrap();
+    let content = "[package\nname = \"broken\"\n";
+    fs::write(tmp.path().join("Cargo.toml"), content).unwrap();
+    let manifest = source_path(tmp.path()).join("Cargo.toml");
+    let reason = from_str::<Table>(content)
+        .expect_err("the manifest does not parse")
+        .to_string();
+
+    // Act
+    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+
+    // Assert
+    assert_eq!(
+        outcome
+            .expect_err("a manifest the tool cannot parse may hold the metadata table")
+            .to_string(),
+        format!("configuration {manifest}: {reason}")
+    );
+}
+
+#[test]
 fn load_over_a_negative_percentage_ceiling_is_rejected() {
     // Arrange
     let tmp = TempDir::new().unwrap();
@@ -281,22 +326,56 @@ fn load_over_a_similarity_threshold_above_one_names_the_field_and_the_value() {
 }
 
 #[test]
-fn load_over_an_unparseable_file_falls_back_to_the_defaults() {
+fn load_over_an_unparseable_file_names_the_file_and_what_the_parser_said() {
     // Arrange
     let tmp = TempDir::new().unwrap();
-    fs::write(tmp.path().join("dry4rust.toml"), "this is not toml = = =\n").unwrap();
+    let content = "this is not toml = = =\n";
+    fs::write(tmp.path().join("dry4rust.toml"), content).unwrap();
+    let file = source_path(tmp.path()).join("dry4rust.toml");
+    let reason = from_str::<Table>(content)
+        .expect_err("the file does not parse")
+        .to_string();
 
     // Act
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
-        .expect("an unreadable file is not a stated value");
+    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
 
     // Assert
     assert_eq!(
-        config.min_nodes(),
-        Config::default().min_nodes(),
-        "a file the tool cannot read looks the same as no file at all; only a \
-         value it can read and cannot honour is an error"
+        outcome
+            .expect_err(
+                "a file the tool cannot parse is not a file that is absent: passing it \
+                 over drops every limit and exclusion it states, without a word"
+            )
+            .to_string(),
+        format!("configuration {file}: {reason}")
     );
+}
+
+#[test]
+fn load_over_package_metadata_of_the_wrong_type_names_the_manifest() {
+    // Arrange
+    let tmp = TempDir::new().unwrap();
+    fs::write(
+        tmp.path().join("Cargo.toml"),
+        "[package]\nname = \"typed\"\nversion = \"0.1.0\"\n\n\
+         [package.metadata.dry4rust]\nmin_nodes = \"many\"\n",
+    )
+    .unwrap();
+    let manifest = source_path(tmp.path()).join("Cargo.toml");
+
+    // Act
+    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+
+    // Assert
+    let message = outcome
+        .expect_err("a table the tool cannot read as configuration is not an absent one")
+        .to_string();
+    assert!(
+        message.starts_with(&format!("configuration {manifest}: ")),
+        "{message}"
+    );
+    assert!(message.contains("\"many\""), "{message}");
+    assert!(message.contains("min_nodes"), "{message}");
 }
 
 #[test]

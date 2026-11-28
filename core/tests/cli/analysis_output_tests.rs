@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::fake_ports::FakePorts;
+use crate::support::in_memory_ignore_store::InMemoryIgnoreStore;
 use crate::support::in_memory_source_tree::InMemorySourceTree;
 use dry4rust::cli::analysis_output::AnalysisOutput;
 use dry4rust::cli::cli_error::CliError;
@@ -125,4 +126,30 @@ fn produce_over_a_root_with_no_source_files_names_the_root_it_looked_in() {
         panic!("an empty root has no source files to analyse");
     };
     assert_eq!(path, SourcePath::new(String::from("/empty")));
+}
+
+#[test]
+fn produce_over_an_ignore_file_the_store_cannot_read_names_the_file_and_the_reason() {
+    // Arrange
+    let fakes = FakePorts {
+        ignore: InMemoryIgnoreStore::unreadable("expected `=` at line 1"),
+        ..duplicated_crate()
+    };
+
+    // Act
+    let outcome = AnalysisOutput::produce(
+        &RustAnalyzer::new(),
+        &fakes.ports(),
+        &path("/p"),
+        &CliOverrides::default(),
+    );
+
+    // Assert
+    let Err(error) = outcome else {
+        panic!("an ignore file that cannot be read suppresses nothing it states");
+    };
+    assert_eq!(
+        error.to_string(),
+        "ignore file /p/.dry4rust-ignore.toml: expected `=` at line 1"
+    );
 }

@@ -34,6 +34,24 @@ fn run_after_ignore_lists_what_was_added() {
 }
 
 #[test]
+fn run_over_an_ignore_file_the_store_cannot_read_names_the_file_and_the_reason() {
+    // Arrange
+    let store = InMemoryIgnoreStore::unreadable("expected `=` at line 1");
+
+    // Act
+    let outcome = IgnoredCommand::new(&store, &root()).run();
+
+    // Assert
+    let Err(error) = outcome else {
+        panic!("an ignore file that cannot be read is not an empty one");
+    };
+    assert_eq!(
+        error.to_string(),
+        "ignore file /p/.dry4rust-ignore.toml: expected `=` at line 1"
+    );
+}
+
+#[test]
 fn run_without_an_ignore_file_says_there_is_nothing_ignored() {
     // Arrange
     let store = InMemoryIgnoreStore::new();

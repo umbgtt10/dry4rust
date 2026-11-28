@@ -7,7 +7,10 @@ use predicate::str;
 use predicates::prelude::*;
 use serde_json::Value;
 use serde_json::from_str;
+use std::fs;
+use tempfile::TempDir;
 use validation::dry_binary::DryBinary;
+use validation::fixture::Fixture;
 use validation::options_scenario::OptionsScenario;
 
 #[test]
@@ -18,6 +21,28 @@ fn default_command_is_report() {
         .success()
         .stdout(str::contains("Duplication Statistics"))
         .stdout(str::contains("Exact Duplicates"));
+}
+
+#[test]
+fn dry4rust_toml_that_does_not_parse_is_an_error_naming_it_and_exits_two() {
+    // Arrange
+    let tmp = TempDir::new().expect("temp dir");
+    Fixture::duplicated_crate_in(&tmp);
+    fs::write(
+        tmp.path().join("dry4rust.toml"),
+        "max_exact_duplicates = = 0\n",
+    )
+    .expect("write the config");
+    let file = Fixture::root_of(tmp.path()).join("dry4rust.toml");
+
+    // Act & Assert
+    DryBinary::command_in(tmp.path())
+        .args(["check"])
+        .assert()
+        .code(2)
+        .stderr(str::contains(format!(
+            "Error: configuration {file}: TOML parse error"
+        )));
 }
 
 #[test]

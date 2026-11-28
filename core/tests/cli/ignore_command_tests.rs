@@ -14,6 +14,25 @@ fn root() -> SourcePath {
 }
 
 #[test]
+fn run_over_an_ignore_file_the_store_cannot_read_fails_and_saves_nothing() {
+    // Arrange
+    let store = InMemoryIgnoreStore::unreadable("expected `=` at line 1");
+
+    // Act
+    let outcome = IgnoreCommand::new(&store, &root(), "deadbeef12345678", None).run();
+
+    // Assert
+    let Err(error) = outcome else {
+        panic!("adding to a file that cannot be read would write over what it holds");
+    };
+    assert_eq!(
+        error.to_string(),
+        "ignore file /p/.dry4rust-ignore.toml: expected `=` at line 1"
+    );
+    assert!(!store.holds(&IgnoreFile::path_in(&root())));
+}
+
+#[test]
 fn run_over_the_same_fingerprint_twice_records_it_once() {
     // Arrange
     let store = InMemoryIgnoreStore::new();
@@ -27,7 +46,13 @@ fn run_over_the_same_fingerprint_twice_records_it_once() {
         .expect("the second is accepted");
 
     // Assert
-    assert_eq!(IgnoreFile::load(&store, &root()).ignore().len(), 1);
+    assert_eq!(
+        IgnoreFile::load(&store, &root())
+            .expect("the file just written reads")
+            .ignore()
+            .len(),
+        1
+    );
 }
 
 #[test]
@@ -46,7 +71,7 @@ fn run_records_the_fingerprint_with_the_reason_it_was_given() {
     .expect("a valid fingerprint is accepted");
 
     // Assert
-    let ignore_file = IgnoreFile::load(&store, &root());
+    let ignore_file = IgnoreFile::load(&store, &root()).expect("the file just written reads");
     assert_eq!(ignore_file.ignore().len(), 1);
     assert_eq!(ignore_file.ignore()[0].fingerprint, "deadbeef12345678");
     assert_eq!(

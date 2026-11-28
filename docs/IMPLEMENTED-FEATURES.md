@@ -3,6 +3,27 @@
 What each version added, newest first. Upstream's releases are included, under
 their own heading, because the engine they built is the engine this tool runs.
 
+## Version 0.6.0
+
+A configuration that is there and cannot be read is refused, never passed
+over. A `dry4rust.toml`, a `[package.metadata.dry4rust]` table or a
+`.dry4rust-ignore.toml` that cannot be read or parsed fails the run with exit
+code 2, naming the file and what the parser said; only a file that is not there
+states nothing, and `ignore` no longer writes over a file it could not parse.
+The rule is the core's: `ConfigSource` and `IgnoreStore` say `Missing` or
+`Failed`, and `Config::load` and `IgnoreFile::load` decide.
+
+The parser is syn 3 and the TOML is toml 1, which reads TOML 1.1. The reports
+measured over this family's repositories were byte-identical across both
+migrations, so no recorded fingerprint moved.
+
+Sentinel4rust's first mutation round on the core was answered by design rather
+than by tests alone: the four kinds of group are held as one, `Findings` under
+`groups/`; one size rule and one line count, `SizeFloor` and `LineSpan`;
+`ThousandsSeparated` for the text report's totals; and `CliOverrides` without
+its getters, `apply_to` being what it is for. Stage 2's gates come from serge4rust, and cargo-deny joins them,
+last.
+
 ## Version 0.5.0
 
 A plain constructor is no longer a code unit: a method in an inherent impl whose

@@ -28,7 +28,8 @@ pub enum CliError {
     Analysis(AnalysisError),
     /// Invalid fingerprint string (exit code 2).
     InvalidFingerprint(String),
-    /// Configuration outside the range its field allows (exit code 2).
+    /// Configuration that cannot be read, or outside the range its field
+    /// allows (exit code 2).
     InvalidConfig(String),
     /// A reporter could not write its document (exit code 2).
     Render(RenderFailure),

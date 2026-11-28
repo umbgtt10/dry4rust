@@ -5,17 +5,21 @@
 
 use dry4rust::file_config::FileConfig;
 use dry4rust::source_path::SourcePath;
+use dry4rust::storage_failure::StorageFailure;
 use dry4rust::traits::config_source::ConfigSource;
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use toml::Value;
 use toml::from_str;
 
 use crate::system::disk_file::DiskFile;
 use crate::system::portable_path::PortablePath;
 
-// Configuration in TOML, read from disk. A file that cannot be read or parsed
-// is passed over -- `None` -- exactly as a file that is not there. A baseline
-// path and the exclusion patterns take the core's separator.
+// Configuration in TOML, read from disk. A file that is not there is
+// `Missing`; one that cannot be read, or parsed, or whose
+// `[package.metadata.dry4rust]` is not configuration, is `Failed` in the words
+// of what refused it. A baseline path and the exclusion patterns take the
+// core's separator.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TomlConfigSource;
 
@@ -66,29 +70,34 @@ impl TomlConfigSource {
         Self
     }
 
-    fn read(file: &SourcePath) -> Option<String> {
-        DiskFile::new(file).read().ok()
+    fn document<T: DeserializeOwned>(file: &SourcePath) -> Result<T, StorageFailure> {
+        DiskFile::new(file).parsed(|text| from_str::<T>(text))
+    }
+
+    fn metadata(manifest: &Value) -> Result<FileConfig, StorageFailure> {
+        manifest
+            .get("package")
+            .and_then(|package| package.get("metadata"))
+            .and_then(|metadata| metadata.get("dry4rust"))
+            .map_or_else(
+                || Ok(FileConfig::default()),
+                |table| {
+                    table
+                        .clone()
+                        .try_into::<ConfigDocument>()
+                        .map(FileConfig::from)
+                        .map_err(|error| StorageFailure::Failed(error.to_string()))
+                },
+            )
     }
 }
 
 impl ConfigSource for TomlConfigSource {
-    fn file_config(&self, file: &SourcePath) -> Option<FileConfig> {
-        let content = Self::read(file)?;
-        from_str::<ConfigDocument>(&content)
-            .ok()
-            .map(FileConfig::from)
+    fn file_config(&self, file: &SourcePath) -> Result<FileConfig, StorageFailure> {
+        Self::document::<ConfigDocument>(file).map(FileConfig::from)
     }
 
-    fn package_metadata(&self, manifest: &SourcePath) -> Option<FileConfig> {
-        let content = Self::read(manifest)?;
-        from_str::<Value>(&content)
-            .ok()?
-            .get("package")?
-            .get("metadata")?
-            .get("dry4rust")?
-            .clone()
-            .try_into::<ConfigDocument>()
-            .ok()
-            .map(FileConfig::from)
+    fn package_metadata(&self, manifest: &SourcePath) -> Result<FileConfig, StorageFailure> {
+        Self::document::<Value>(manifest).and_then(|document| Self::metadata(&document))
     }
 }

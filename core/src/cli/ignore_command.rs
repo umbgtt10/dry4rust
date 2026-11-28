@@ -44,12 +44,13 @@ impl<'a> IgnoreCommand<'a> {
     /// # Errors
     ///
     /// Returns [`CliError::InvalidFingerprint`] if the string is not a
-    /// fingerprint this tool could have produced, and [`CliError::Io`] if the
-    /// ignore file cannot be written.
+    /// fingerprint this tool could have produced, [`CliError::Analysis`] if the
+    /// ignore file is there and cannot be read, and [`CliError::Io`] if it
+    /// cannot be written.
     pub fn run(&self) -> CliResult<CommandOutcome> {
         let fingerprint = Fingerprint::from_hex(self.fingerprint)
             .ok_or_else(|| CliError::InvalidFingerprint(self.fingerprint.to_owned()))?;
-        IgnoreFile::load(self.store, self.root)
+        IgnoreFile::load(self.store, self.root)?
             .with_ignored(&fingerprint, self.reason.map(ToOwned::to_owned), vec![])
             .save(self.store, self.root)?;
         Ok(CommandOutcome::succeeded(format!(

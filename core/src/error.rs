@@ -23,6 +23,12 @@ pub enum Error {
     #[error("baseline {path}: {problem}")]
     Baseline { path: SourcePath, problem: String },
 
+    #[error("configuration {path}: {problem}")]
+    Config { path: SourcePath, problem: String },
+
+    #[error("ignore file {path}: {problem}")]
+    Ignore { path: SourcePath, problem: String },
+
     #[error("{0}")]
     Other(String),
     #[error("Failed to parse {path}: {reason}")]
