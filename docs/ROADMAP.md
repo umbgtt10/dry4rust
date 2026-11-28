@@ -55,7 +55,7 @@ Version 0.5.0. Forked, cleaned, corrected, and under the family's gates -- its o
   and CLI flags, with every ranged value carrying its range in its type
 - Two published crates: `dry4rust-core`, the analysis, `no_std` and free of
   every technology, and `cargo-dry4rust`, the command and its adapters
-- 783 tests (564 core, 101 cli, 109 validation, 9 xtask); `stern4rust` clean
+- 785 tests (566 core, 101 cli, 109 validation, 9 xtask); `stern4rust` clean
   with all 39 rules applied to every member, none skipped and nothing
   baselined -- `validation`'s scenario files pair with a scenario type each in
   its `src/`; `dry4rust`, built from this checkout, finding nothing in its own

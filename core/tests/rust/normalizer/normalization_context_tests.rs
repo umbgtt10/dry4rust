@@ -20,6 +20,7 @@ use syn::Lit;
 use syn::Macro;
 use syn::Member;
 use syn::Pat;
+use syn::Signature;
 use syn::Stmt;
 use syn::Type;
 use syn::UnOp;
@@ -28,6 +29,12 @@ use syn::parse_str;
 
 fn fingerprint_of_expr(source: &str) -> String {
     Fingerprint::from_node(&normalize_code_expr(source)).to_string()
+}
+
+fn fingerprint_of_signature(source: &str) -> String {
+    let sig: Signature = parse_str(source).expect("the signature parses");
+    let mut ctx = NormalizationContext::new();
+    Fingerprint::from_node(&ctx.normalize_signature(&sig)).to_string()
 }
 
 fn fingerprint_of_stmt(source: &str) -> String {
@@ -555,6 +562,26 @@ fn normalize_expr_of_each_literal_kind_keeps_its_recorded_fingerprint() {
 }
 
 #[test]
+fn normalize_expr_of_each_match_arm_form_keeps_its_recorded_fingerprint() {
+    // Arrange
+    let recorded = [
+        ("match x { y => y }", "591199e00b1fe6e5"),
+        ("match x { y if y > 0 => y }", "13acc8a58624663b"),
+        ("match x { A | B if c => 0, _ => 1 }", "dc3c89d15f21b197"),
+        (
+            "match x { Some(y) if f(y) => y, None => 0 }",
+            "e985293dfb458fc2",
+        ),
+    ];
+
+    // Act
+    let fingerprints = now(&recorded, fingerprint_of_expr);
+
+    // Assert
+    assert_eq!(fingerprints, owned(&recorded));
+}
+
+#[test]
 fn normalize_expr_of_each_unary_operator_keeps_its_recorded_fingerprint() {
     // Arrange
     let recorded = [
@@ -751,6 +778,27 @@ fn normalize_signature_gives_alpha_equivalent_signatures_the_same_node() {
 
     // Assert
     assert_eq!(na, nb);
+}
+
+#[test]
+fn normalize_signature_of_each_receiver_form_keeps_its_recorded_fingerprint() {
+    // Arrange
+    let recorded = [
+        ("fn f(self)", "83cfccbc18a2023c"),
+        ("fn f(mut self)", "83cfccbc18a2023c"),
+        ("fn f(&self)", "04c805eeb2a253f5"),
+        ("fn f(&mut self)", "4b034300ef3440b0"),
+        ("fn f(&'a self)", "04c805eeb2a253f5"),
+        ("fn f(&'a mut self)", "4b034300ef3440b0"),
+        ("fn f(self: Box<Self>)", "83cfccbc18a2023c"),
+        ("fn f(mut self: &mut Self)", "83cfccbc18a2023c"),
+    ];
+
+    // Act
+    let fingerprints = now(&recorded, fingerprint_of_signature);
+
+    // Assert
+    assert_eq!(fingerprints, owned(&recorded));
 }
 
 #[test]
