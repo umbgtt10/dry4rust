@@ -46,3 +46,7 @@ stage1: sync
 # is one the others would have measured for nothing.
 stage2:
     cargo xtask stage2
+
+# The upgrades ripe4rust finds ripe, to ask about or not yet; it applies nothing.
+ripe:
+    cargo ripe4rust plan

@@ -69,11 +69,19 @@ published crate's users can still resolve what they could; what it moves is
 committed on its own. Breaking versions are a separate decision, not taken here.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
-other code, rather than a script. Each gate is a `Gate` implementation
-constructed against a `CommandRunner` trait, so the argument lists and the
-failure messages are covered by `xtask`'s own integration tests. It runs eight
-gates, in this order -- the xtask's own technology-free gate, six installed
-cargo subcommands and this checkout's own dry4rust, built from source:
+other code, rather than a script. Its gates come from serge4rust, the house's
+gates as a library, taken from crates.io as `serge4rust = "0.3.2"`, and so do
+the stage that runs them, the command runner, the failures, the crap4rust
+report and the commit scoring. Each gate is a `Gate` implementation constructed
+against a `CommandRunner` trait, so the argument lists and the failure messages
+are covered by serge4rust's own integration tests. `xtask` keeps `main.rs`,
+which configures them with this repository's constants, and the one gate no
+other repository runs -- `DrySelfGate`, the self-run of this checkout's
+dry4rust, on serge4rust's traits and covered by `xtask`'s own tests. A gate
+that needs a change is changed in serge4rust and released, never patched in
+place here. It runs eight gates, in this order -- serge4rust's technology-free
+gate, six installed cargo subcommands and this checkout's own dry4rust, built
+from source:
 
 | gate | asks |
 |---|---|
@@ -86,7 +94,7 @@ cargo subcommands and this checkout's own dry4rust, built from source:
 | `cargo iceberg4rust` | is any file's private implementation risk too high |
 | `cargo deny` | do the dependencies carry an advisory, a refused licence or a foreign source |
 
-The technology-free gate runs **first**. It is the xtask's own -- nothing to
+The technology-free gate runs **first**. It is serge4rust's -- nothing to
 install -- and asks three things of `core`: that its manifest names only
 `proc-macro2`, `syn` and `thiserror`, in any section (read from
 `cargo metadata --no-deps`; a package missing from the metadata fails); that
@@ -241,6 +249,17 @@ streamed output says which.
 `cargo install cargo-iceberg4rust`
 `cargo install --locked cargo-shear --version 1.14.0`
 `cargo install --locked cargo-deny --version 0.20.2`
+
+### Upgrades, planned by ripe4rust
+
+`[workspace.metadata.ripe4rust]` in the root `Cargo.toml` declares the gates an
+upgrade has to pass -- `just stage1`, then `just stage2` -- so `cargo ripe4rust`
+can judge, for every upgrade the workspace could take, whether it is ripe, worth
+asking about, or not yet. `just ripe` runs `cargo ripe4rust plan`. The plan is
+information: it applies nothing, and nothing in it is applied without a decision
+of its own.
+
+`cargo install cargo-ripe4rust`
 
 ### Every commit carries core's scores
 
