@@ -5,6 +5,15 @@
 - **Status:** Accepted
 - **Date:** 2026-08-23
 
+Amended 2026-11-28: a file that cannot be read is no longer passed over. Since
+0.6.0 a `dry4rust.toml`, a `[package.metadata.dry4rust]` table or a
+`.dry4rust-ignore.toml` that is there and cannot be read or parsed fails the
+run with exit code 2, naming the file and what the parser said; an absent file
+still configures nothing. A configuration ignored without a word dropped the
+user's limits and excludes as silently as a wrong one would have. The paragraph
+on unreadable files below records the decision as it stood until 0.5.0; its
+test is now `load_over_an_unparseable_file_names_the_file_and_what_the_parser_said`.
+
 ## Context
 
 `Config` had twelve public fields and nothing enforcing any of them. Four of
