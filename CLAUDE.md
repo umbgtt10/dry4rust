@@ -70,7 +70,7 @@ committed on its own. Breaking versions are a separate decision, not taken here.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
 other code, rather than a script. Its gates come from serge4rust, the house's
-gates as a library, taken from crates.io as `serge4rust = "0.3.2"`, and so do
+gates as a library, taken from crates.io as `serge4rust = "0.3.3"`, and so do
 the stage that runs them, the command runner, the failures, the crap4rust
 report and the commit scoring. Each gate is a `Gate` implementation constructed
 against a `CommandRunner` trait, so the argument lists and the failure messages
