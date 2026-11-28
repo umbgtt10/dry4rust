@@ -62,11 +62,9 @@ sources. Every member forbids `unsafe` in every target, in a `[lints.rust]` of
 its own: core, cli and xtask carry clippy tables of their own, and cargo does
 not combine those with workspace lints.
 
-`just stage1` starts with `just sync`: `cargo update`, every dependency to its
-newest compatible version, in the lock file only, while the tools are in
-development. It needs the network. A requirement in a manifest never moves, so a
-published crate's users can still resolve what they could; what it moves is
-committed on its own. Breaking versions are a separate decision, not taken here.
+Stage 1 does not move the lock file. `just ripe` plans each compatible move,
+and the round applies it under both stages: a `cargo update` inside them would
+move more than the upgrade they are checking.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
 other code, rather than a script. Its gates come from serge4rust, the house's
