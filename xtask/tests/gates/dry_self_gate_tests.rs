@@ -176,14 +176,14 @@ fn run_with_exit_code_two_reports_the_exit_code() {
     // Assert
     assert_eq!(
         result.map_err(|failure| failure.to_string()),
-        Err(String::from("exit code Some(2)"))
+        Err(String::from("could not run, exit code 2"))
     );
 }
 
 // None means the process was signalled rather than exiting: no verdict at all,
 // and it must not be mistaken for one.
 #[test]
-fn run_with_no_exit_code_reports_the_exit_code() {
+fn run_with_no_exit_code_reports_termination_by_signal() {
     // Arrange
     let runner = FakeCommandRunner::new().with_streaming_code(None);
 
@@ -193,7 +193,7 @@ fn run_with_no_exit_code_reports_the_exit_code() {
     // Assert
     assert_eq!(
         result.map_err(|failure| failure.to_string()),
-        Err(String::from("exit code None"))
+        Err(String::from("could not run, terminated by signal"))
     );
 }
 

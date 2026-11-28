@@ -145,8 +145,9 @@ It checks with zero ceilings against
 it fails on what a change adds, not on what it inherited; a duplicate removed is
 admitted, a copy added to a recorded group is not. Exit 1 is the tool's own
 "ceiling exceeded" and reads as duplication added; anything else -- 2 for a
-configuration or a baseline it refused, cargo's 101 for a build that failed --
-is reported as the exit code, never as a verdict.
+configuration or a baseline it refused, cargo's 101 for a build that failed, or
+a signal -- is serge4rust's `CouldNotRun`, "could not run, exit code 2" or
+"could not run, terminated by signal", never a verdict.
 
 It counts only code units of 25 AST nodes or more. Below that sit units whose
 whole body is one call or one short struct literal -- accessors, two-field
