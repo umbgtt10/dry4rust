@@ -15,6 +15,7 @@ use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec;
 use alloc::vec::Vec;
+use syn::Arm;
 use syn::BinOp;
 use syn::Block;
 use syn::Expr;
@@ -28,6 +29,7 @@ use syn::Lit;
 use syn::Macro;
 use syn::Member;
 use syn::Pat;
+use syn::ReceiverKind;
 use syn::ReturnType;
 use syn::Signature;
 use syn::Stmt;
@@ -306,21 +308,9 @@ impl NormalizationContext {
                 ],
             ),
             // Match -> [expr, arm0, arm1, ...]
-            // Each arm is MatchArm -> [pattern, guard_or_None, body]
             Expr::Match(em) => {
                 let mut children = vec![self.normalize_expr(&em.expr)];
-                children.extend(em.arms.iter().map(|arm| {
-                    NormalizedNode::with_children(
-                        NodeKind::MatchArm,
-                        vec![
-                            self.normalize_pat(&arm.pat),
-                            NormalizedNode::opt(
-                                arm.guard.as_ref().map(|(_, g)| self.normalize_expr(g)),
-                            ),
-                            self.normalize_expr(&arm.body),
-                        ],
-                    )
-                }));
+                children.extend(em.arms.iter().map(|arm| self.normalize_arm(arm)));
                 NormalizedNode::with_children(NodeKind::Match, children)
             }
             // Loop -> [body]
@@ -536,10 +526,10 @@ impl NormalizationContext {
                 let idx = self.placeholder("self", PlaceholderKind::Variable);
                 let self_node =
                     NormalizedNode::leaf(NodeKind::Placeholder(PlaceholderKind::Variable, idx));
-                if r.reference.is_some() {
+                if let ReceiverKind::Reference(_, _, mutability) = &r.kind {
                     NormalizedNode::with_children(
                         NodeKind::Reference {
-                            mutable: r.mutability.is_some(),
+                            mutable: mutability.is_some(),
                         },
                         vec![self_node],
                     )
@@ -707,6 +697,23 @@ impl NormalizationContext {
         *counter += 1;
         self.mappings.insert(key, idx);
         idx
+    }
+
+    // MatchArm -> [pattern, guard_or_None, body]. syn holds a guard in the
+    // arm's pattern, as the pattern it guards.
+    fn normalize_arm(&mut self, arm: &Arm) -> NormalizedNode {
+        let (pattern, guard) = match &arm.pat {
+            Pat::Guard(guarded) => (&*guarded.pat, Some(&*guarded.guard)),
+            unguarded => (unguarded, None),
+        };
+        NormalizedNode::with_children(
+            NodeKind::MatchArm,
+            vec![
+                self.normalize_pat(pattern),
+                NormalizedNode::opt(guard.map(|g| self.normalize_expr(g))),
+                self.normalize_expr(&arm.body),
+            ],
+        )
     }
 
     fn normalize_fn_parts(sig: &Signature, block: &Block) -> NormalizedFn {

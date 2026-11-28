@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **syn 3.** `dry4rust-core` parses with syn 3.0.10 or later instead of syn 2,
+  so building `cargo-dry4rust` compiles one syn -- the 3 that clap's, serde's
+  and thiserror's derives already take -- rather than two. The library's
+  functions that take syn's types -- `NormalizationContext`'s,
+  `PlainConstructor::is_plain`, `has_test_attr` and `has_cfg_test_attr`, and
+  `CodeUnitExtractor` as a `syn::visit::Visit` -- take syn 3's, so code that
+  hands them syn 2 values has to move with them. The binary's output does not
+  move: every report over three of this family's repositories and over this
+  one's own source -- at 10 and 25 nodes, text and JSON, with and without
+  sub-function analysis, and at a similarity threshold of 0.5 -- is
+  byte-identical before and after, so no recorded fingerprint goes stale.
+
 ## [0.5.0] - 2026-10-27
 
 The binary changes in one respect: a plain constructor -- a method in an
