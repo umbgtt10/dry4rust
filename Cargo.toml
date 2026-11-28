@@ -53,3 +53,7 @@ tempfile = "3"
 [workspace.metadata.cargo-shear]
 ignored = ["proc-macro2"]
 reasons = { proc-macro2 = "declared for its span-locations feature: core reads line numbers from syn's spans, which only that feature gives them; no file imports it" }
+
+# What validates an upgrade, for `cargo ripe4rust`: the two stages, in order.
+[workspace.metadata.ripe4rust]
+gates = ["just stage1", "just stage2"]

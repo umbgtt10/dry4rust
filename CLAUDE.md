@@ -250,6 +250,17 @@ streamed output says which.
 `cargo install --locked cargo-shear --version 1.14.0`
 `cargo install --locked cargo-deny --version 0.20.2`
 
+### Upgrades, planned by ripe4rust
+
+`[workspace.metadata.ripe4rust]` in the root `Cargo.toml` declares the gates an
+upgrade has to pass -- `just stage1`, then `just stage2` -- so `cargo ripe4rust`
+can judge, for every upgrade the workspace could take, whether it is ripe, worth
+asking about, or not yet. `just ripe` runs `cargo ripe4rust plan`. The plan is
+information: it applies nothing, and nothing in it is applied without a decision
+of its own.
+
+`cargo install cargo-ripe4rust`
+
 ### Every commit carries core's scores
 
 The owner's rule of 2026-11-11: every commit message carries the grip and
