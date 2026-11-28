@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::gates::support::fake_command_runner::FakeCommandRunner;
+use serge4rust::gates::gate::Gate;
 use xtask::gates::dry_self_gate::DrySelfGate;
-use xtask::gates::gate::Gate;
 
 fn gate(runner: &FakeCommandRunner) -> DrySelfGate<'_> {
     DrySelfGate::new(

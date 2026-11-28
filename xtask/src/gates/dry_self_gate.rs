@@ -3,9 +3,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::gates::gate::Gate;
-use crate::gates::gate_failure::GateFailure;
-use crate::process::command_runner::CommandRunner;
+use serge4rust::gates::gate::Gate;
+use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::process::command_runner::CommandRunner;
 
 const CEILING_EXCEEDED: i32 = 1;
 
@@ -87,11 +87,12 @@ impl Gate for DrySelfGate<'_> {
         // measured anything, so neither may read as a verdict.
         match self.runner.run_streaming("cargo", &args)? {
             Some(0) => Ok(()),
-            Some(CEILING_EXCEEDED) => Err(GateFailure::Found(format!(
-                "duplication was added beyond {}",
-                self.baseline
-            ))),
-            code => Err(GateFailure::Exited(code)),
+            Some(CEILING_EXCEEDED) => Err(GateFailure::DuplicationAdded {
+                baseline: self.baseline.clone(),
+            }),
+            code => Err(GateFailure::Own {
+                reason: format!("exit code {code:?}"),
+            }),
         }
     }
 }
