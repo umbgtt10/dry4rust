@@ -72,18 +72,6 @@ impl IgnoreFile {
         root.join(IGNORE_FILE_NAME)
     }
 
-    /// Take the ignore file away, and say nothing if it was not there.
-    ///
-    /// # Errors
-    ///
-    /// Returns what the store said if the file exists and cannot be removed.
-    pub fn remove_from(store: &dyn IgnoreStore, root: &SourcePath) -> Result<(), StorageFailure> {
-        match store.remove(&Self::path_in(root)) {
-            Err(StorageFailure::Missing(_)) => Ok(()),
-            outcome => outcome,
-        }
-    }
-
     /// The groups this file does not suppress.
     #[must_use]
     pub fn retain_unsuppressed(&self, groups: Vec<DuplicateGroup>) -> Vec<DuplicateGroup> {
@@ -91,25 +79,6 @@ impl IgnoreFile {
             .into_iter()
             .filter(|group| !self.contains(&group.fingerprint()))
             .collect()
-    }
-
-    /// Write it to the project root, or take the file away when there is
-    /// nothing left to record.
-    ///
-    /// An empty suppression list makes exactly the claim that no suppression
-    /// list makes, and `load` cannot tell them apart. `cleanup` pruning the
-    /// last entry is the one path that produces one, and a file reading
-    /// `ignore = []` is residue rather than a record.
-    ///
-    /// # Errors
-    ///
-    /// Returns what the store said if the file cannot be serialized, written
-    /// or removed.
-    pub fn save(&self, store: &dyn IgnoreStore, root: &SourcePath) -> Result<(), StorageFailure> {
-        if self.ignore.is_empty() {
-            return Self::remove_from(store, root);
-        }
-        store.save(&Self::path_in(root), self)
     }
 
     /// The entries whose fingerprint no longer matches anything live.

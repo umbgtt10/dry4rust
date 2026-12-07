@@ -57,7 +57,7 @@ Version 0.6.0. Forked, cleaned, corrected, and under the family's gates -- its o
 - Two published crates: `dry4rust-core`, the analysis, `no_std` and free of
   every technology, and `cargo-dry4rust`, the command and its adapters
 - 803 tests (572 core, 105 cli, 117 validation, 9 xtask); `stern4rust` clean
-  with all 39 rules applied to every member, none skipped and nothing
+  with all 40 rules applied to every member, none skipped and nothing
   baselined -- `validation`'s scenario files pair with a scenario type each in
   its `src/`; `dry4rust`, built from this checkout, finding nothing in its own
   source beyond a one-group baseline; `crap4rust` clean at 15 with no override;

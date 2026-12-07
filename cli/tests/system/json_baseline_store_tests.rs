@@ -10,6 +10,7 @@ use dry4rust::cli::baseline_command::BaselineCommand;
 use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
 use dry4rust::cli::suppression::baseline_entry::BaselineEntry;
 use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
 use dry4rust::cli::suppression::baseline_kind::BaselineKind;
 use dry4rust::config::Config;
 use dry4rust::traits::baseline_store::BaselineStore;
@@ -205,8 +206,8 @@ fn save_where_the_parent_is_a_file_reports_the_failure() {
     let recorded = BaselineFile::new(FORMAT_VERSION, Vec::new());
 
     // Act
-    let outcome = recorded.save(
-        &JsonBaselineStore::new(),
+    let outcome = BaselineFileWriter::new(&JsonBaselineStore::new()).save(
+        &recorded,
         &source_path(&blocker.join("dry4rust-baseline.json")),
     );
 

@@ -47,8 +47,9 @@ impl AnalysisOutput {
                     .collect(),
             );
         let files: Vec<SourcePath> =
-            scanner
-                .scan_files(ports.sources)
+            ports
+                .sources
+                .source_files(&scanner)
                 .map_err(|failure| Error::Read {
                     path: config.root().clone(),
                     reason: failure.to_string(),

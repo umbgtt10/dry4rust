@@ -6,6 +6,7 @@
 use crate::support::in_memory_source_tree::InMemorySourceTree;
 use dry4rust::scanner::*;
 use dry4rust::source_path::SourcePath;
+use dry4rust::traits::source_tree::SourceTree;
 
 fn create_test_tree() -> InMemorySourceTree {
     InMemorySourceTree::new()
@@ -82,22 +83,11 @@ fn is_excluded_works() {
 }
 
 #[test]
-fn scan_empty_directory() {
-    // Arrange & Act
-    let tree = InMemorySourceTree::new();
-    let scanner = Scanner::new(root());
-    let files = scanner.scan_files(&tree).expect("the tree lists");
-
-    // Assert
-    assert!(files.is_empty());
-}
-
-#[test]
-fn scan_finds_rust_files() {
+fn source_files_finds_rust_files() {
     // Arrange & Act
     let tree = create_test_tree();
     let scanner = Scanner::new(root());
-    let files = scanner.scan_files(&tree).expect("the tree lists");
+    let files = tree.source_files(&scanner).expect("the tree lists");
 
     // Assert
     assert_eq!(files.len(), 3);
@@ -105,11 +95,22 @@ fn scan_finds_rust_files() {
 }
 
 #[test]
-fn scan_respects_exclude_patterns() {
+fn source_files_of_an_empty_tree_is_empty() {
+    // Arrange & Act
+    let tree = InMemorySourceTree::new();
+    let scanner = Scanner::new(root());
+    let files = tree.source_files(&scanner).expect("the tree lists");
+
+    // Assert
+    assert!(files.is_empty());
+}
+
+#[test]
+fn source_files_respects_exclude_patterns() {
     // Arrange & Act
     let tree = create_test_tree();
     let scanner = Scanner::new(root()).with_excludes(vec!["utils".to_string()]);
-    let files = scanner.scan_files(&tree).expect("the tree lists");
+    let files = tree.source_files(&scanner).expect("the tree lists");
 
     // Assert
     assert!(!files.iter().any(|f| f.as_str().contains("utils")));
@@ -117,22 +118,22 @@ fn scan_respects_exclude_patterns() {
 }
 
 #[test]
-fn scan_skips_hidden_directories() {
+fn source_files_skips_hidden_directories() {
     // Arrange & Act
     let tree = create_test_tree();
     let scanner = Scanner::new(root());
-    let files = scanner.scan_files(&tree).expect("the tree lists");
+    let files = tree.source_files(&scanner).expect("the tree lists");
 
     // Assert
     assert!(!files.iter().any(|f| f.as_str().contains(".hidden")));
 }
 
 #[test]
-fn scan_skips_target_directory() {
+fn source_files_skips_target_directory() {
     // Arrange & Act
     let tree = create_test_tree();
     let scanner = Scanner::new(root());
-    let files = scanner.scan_files(&tree).expect("the tree lists");
+    let files = tree.source_files(&scanner).expect("the tree lists");
 
     // Assert
     assert!(!files.iter().any(|f| f.as_str().contains("target")));

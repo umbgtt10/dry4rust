@@ -5,7 +5,6 @@
 
 use alloc::format;
 use alloc::string::String;
-use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use crate::analysis::Analysis;
@@ -128,18 +127,6 @@ impl BaselineFile {
     #[must_use]
     pub const fn len(&self) -> usize {
         self.entries.len()
-    }
-
-    /// Write the baseline to `path` through `store`.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::Baseline`] if the store cannot write it.
-    pub fn save(&self, store: &dyn BaselineStore, path: &SourcePath) -> Result<()> {
-        store.save(path, self).map_err(|failure| Error::Baseline {
-            path: path.clone(),
-            problem: failure.to_string(),
-        })
     }
 
     #[must_use]

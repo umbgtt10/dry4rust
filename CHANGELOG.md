@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **A dependency enters a type through its constructor**, as stern4rust
+  0.27.0's `constructor-injection` asks: no method or free function takes a
+  store or a source tree on each call. Breaking for `dry4rust-core`'s library
+  API. `BaselineFile::save(store, path)` is
+  `cli::suppression::baseline_file_writer::BaselineFileWriter::new(store).save(file, path)`;
+  `IgnoreFile::save(store, root)` and `IgnoreFile::remove_from(store, root)`
+  are `cli::suppression::ignore_file_writer::IgnoreFileWriter::new(store)`'s
+  `save(file, root)` and `remove_from(root)`; the free functions
+  `rust::parser::parse_file` and `parse_files` are
+  `rust::tree_parser::TreeParser::new(tree)`'s methods of those names, less
+  the tree. `Scanner::scan_files(tree)` is gone: it only handed the scanner
+  to the tree, so a caller asks `tree.source_files(&scanner)` itself.
+  `BaselineFile::load` and `IgnoreFile::load` keep their store, as
+  constructors may. The binary behaves as before.
+
 ### Removed
 - `just sync` and `cargo xtask sync`: stage 1 no longer starts with
   `cargo update`. `just ripe` plans each compatible move and the round applies

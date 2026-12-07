@@ -11,6 +11,7 @@ use crate::cli::cli_error::CliError;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::suppression::baseline_file::BaselineFile;
+use crate::cli::suppression::baseline_file_writer::BaselineFileWriter;
 use crate::config::Config;
 use crate::source_path::SourcePath;
 use crate::traits::baseline_store::BaselineStore;
@@ -80,7 +81,7 @@ impl<'a> BaselineCommand<'a> {
             return Ok(CommandOutcome::succeeded(out));
         }
 
-        if let Err(error) = recorded.save(self.store, &path) {
+        if let Err(error) = BaselineFileWriter::new(self.store).save(&recorded, &path) {
             return Ok(CommandOutcome::new(out, Err(CliError::Analysis(error))));
         }
         let _ = writeln!(out, "Recorded {} groups in {}.", recorded.len(), path);

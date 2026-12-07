@@ -8,6 +8,7 @@ use crate::support::in_memory_baseline_store::InMemoryBaselineStore;
 use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
 use dry4rust::cli::suppression::baseline_entry::BaselineEntry;
 use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
 use dry4rust::cli::suppression::baseline_filter::BaselineFilter;
 use dry4rust::cli::suppression::baseline_kind::BaselineKind;
 use dry4rust::config::Config;
@@ -23,11 +24,12 @@ fn configured() -> Config {
 
 fn recorded_in(store: &InMemoryBaselineStore, entries: Vec<BaselineEntry>) -> Config {
     let file = BaselineFile::new(FORMAT_VERSION, entries);
-    file.save(
-        store,
-        &SourcePath::new(String::from("/p/dry4rust-baseline.json")),
-    )
-    .expect("the baseline is written");
+    BaselineFileWriter::new(store)
+        .save(
+            &file,
+            &SourcePath::new(String::from("/p/dry4rust-baseline.json")),
+        )
+        .expect("the baseline is written");
     configured()
 }
 

@@ -9,3 +9,4 @@ pub mod parser;
 pub mod plain_constructor;
 pub mod rust_analyzer;
 pub mod size_floor;
+pub mod tree_parser;

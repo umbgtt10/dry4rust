@@ -12,6 +12,7 @@ use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::ignore_entry_line::IgnoreEntryLine;
 use crate::cli::suppression::ignore_file::IgnoreFile;
+use crate::cli::suppression::ignore_file_writer::IgnoreFileWriter;
 use crate::source_path::SourcePath;
 use crate::traits::ignore_store::IgnoreStore;
 
@@ -59,7 +60,7 @@ impl<'a> CleanupCommand<'a> {
             let pruned;
             (pruned, taken) = ignore_file.without_stale(self.result.all_fingerprints());
             if !taken.is_empty() {
-                pruned.save(self.store, self.root)?;
+                IgnoreFileWriter::new(self.store).save(&pruned, self.root)?;
             }
             StaleReport::removed(taken.iter().collect())
         };
