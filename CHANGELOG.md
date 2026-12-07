@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+Every store and source tree enters through a constructor, as stern4rust
+0.27.0's `constructor-injection` asks. **Breaking for `dry4rust-core`'s
+library API**; the binary behaves as before.
+
 ### Changed
 - **A dependency enters a type through its constructor**, as stern4rust
   0.27.0's `constructor-injection` asks: no method or free function takes a
