@@ -8,6 +8,7 @@ use dry4rust::analysis::Analysis;
 use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
 use dry4rust::cli::suppression::baseline_entry::BaselineEntry;
 use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
 use dry4rust::cli::suppression::baseline_filter::BaselineFilter;
 use dry4rust::cli::suppression::baseline_kind::BaselineKind;
 use dry4rust::code_unit::CodeUnit;
@@ -25,18 +26,18 @@ use std::collections::BTreeSet;
 #[must_use]
 pub fn baseline_recording(recorded: &[(BaselineKind, &DuplicateGroup)]) -> BaselineFilter {
     let store = InMemoryBaselineStore::new();
-    BaselineFile::new(
-        FORMAT_VERSION,
-        recorded
-            .iter()
-            .map(|(kind, group)| BaselineEntry::of(*kind, group))
-            .collect(),
-    )
-    .save(
-        &store,
-        &SourcePath::new(String::from("/p/dry4rust-baseline.json")),
-    )
-    .expect("the baseline is written");
+    BaselineFileWriter::new(&store)
+        .save(
+            &BaselineFile::new(
+                FORMAT_VERSION,
+                recorded
+                    .iter()
+                    .map(|(kind, group)| BaselineEntry::of(*kind, group))
+                    .collect(),
+            ),
+            &SourcePath::new(String::from("/p/dry4rust-baseline.json")),
+        )
+        .expect("the baseline is written");
     let config = Config::default()
         .with_root(SourcePath::new(String::from("/p")))
         .with_baseline(Some(SourcePath::new(String::from(

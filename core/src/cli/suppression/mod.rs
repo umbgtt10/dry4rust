@@ -6,7 +6,9 @@
 pub mod baseline_constants;
 pub mod baseline_entry;
 pub mod baseline_file;
+pub mod baseline_file_writer;
 pub mod baseline_filter;
 pub mod baseline_kind;
 pub mod ignore_entry;
 pub mod ignore_file;
+pub mod ignore_file_writer;

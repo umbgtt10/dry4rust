@@ -84,8 +84,9 @@ impl Fixture {
         let config = Config::load(ports.config, &root)
             .expect("the fixture configuration is in range")
             .with_sub_function(sub_function);
-        let files = Scanner::new(root)
-            .scan_files(ports.sources)
+        let files = ports
+            .sources
+            .source_files(&Scanner::new(root))
             .expect("the fixture lists");
         let ignore_file =
             IgnoreFile::load(ports.ignore, config.root()).expect("the fixture's ignore file reads");

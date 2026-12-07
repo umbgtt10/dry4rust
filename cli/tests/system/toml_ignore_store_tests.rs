@@ -9,6 +9,7 @@ use dry4rust::cli::cleanup_command::CleanupCommand;
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::ignore_command::IgnoreCommand;
 use dry4rust::cli::suppression::ignore_file::IgnoreFile;
+use dry4rust::cli::suppression::ignore_file_writer::IgnoreFileWriter;
 use dry4rust::fingerprint::Fingerprint;
 use dry4rust::node::literal_kind::LiteralKind;
 use dry4rust::node::node_kind::NodeKind;
@@ -191,16 +192,16 @@ fn save_of_an_emptied_file_takes_it_away_rather_than_writing_an_empty_list() {
     // Arrange
     let tmp = TempDir::new().unwrap();
     let fp = test_fingerprint();
-    suppressing(&[(fp, None)])
-        .save(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+    IgnoreFileWriter::new(&TomlIgnoreStore::new())
+        .save(&suppressing(&[(fp, None)]), &source_path(tmp.path()))
         .expect("the first save writes it");
     let (emptied, _) = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()))
         .expect("the file just written reads")
         .without(&fp.to_hex());
 
     // Act
-    emptied
-        .save(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+    IgnoreFileWriter::new(&TomlIgnoreStore::new())
+        .save(&emptied, &source_path(tmp.path()))
         .expect("saving nothing succeeds");
 
     // Assert
@@ -222,8 +223,8 @@ fn save_then_load_returns_what_was_recorded() {
     );
 
     // Act
-    ignore
-        .save(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+    IgnoreFileWriter::new(&TomlIgnoreStore::new())
+        .save(&ignore, &source_path(tmp.path()))
         .unwrap();
     let loaded = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()))
         .expect("the file just written reads");

@@ -6,6 +6,7 @@
 use dry4rust::cli::baseline_command::BaselineCommand;
 use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
 use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
 use dry4rust::cli::suppression::baseline_kind::BaselineKind;
 use dry4rust::config::Config;
 use predicate::str;
@@ -331,8 +332,8 @@ fn save_then_load_returns_what_was_recorded() {
     let path = tmp.path().join("nested").join("dry4rust-baseline.json");
 
     // Act
-    recorded
-        .save(Fixture::ports().baseline, &Fixture::root_of(&path))
+    BaselineFileWriter::new(Fixture::ports().baseline)
+        .save(&recorded, &Fixture::root_of(&path))
         .expect("the baseline is written");
     let read_back = BaselineFile::load(Fixture::ports().baseline, &Fixture::root_of(&path))
         .expect("and read back");

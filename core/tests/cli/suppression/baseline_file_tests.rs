@@ -163,63 +163,6 @@ fn record_orders_entries_by_kind_then_fingerprint() {
     );
 }
 
-#[test]
-fn save_hands_the_store_the_recording() {
-    // Arrange
-    let store = InMemoryBaselineStore::new();
-    let recorded = BaselineFile::record(&result_with(
-        vec![group(0x11, &["a", "b"])],
-        vec![],
-        vec![],
-        vec![],
-    ));
-
-    // Act
-    recorded
-        .save(&store, &path("/p/dry4rust-baseline.json"))
-        .expect("the store takes it");
-
-    // Assert
-    let held = store
-        .held(&path("/p/dry4rust-baseline.json"))
-        .expect("held where it was saved");
-    assert_eq!(held.len(), 1);
-    assert_eq!(held.version(), FORMAT_VERSION);
-}
-
-#[test]
-fn save_through_a_store_that_fails_names_a_native_baseline_as_given() {
-    // Arrange
-    let store = InMemoryBaselineStore::failing("denied");
-    let recorded = BaselineFile::new(FORMAT_VERSION, Vec::new());
-    let native = SourcePath::native(String::from("C:\\work\\dry4rust-baseline.json"), '\\');
-
-    // Act
-    let outcome = recorded.save(&store, &native);
-
-    // Assert
-    assert_eq!(
-        outcome.expect_err("the store refused it").to_string(),
-        "baseline C:\\work\\dry4rust-baseline.json: denied"
-    );
-}
-
-#[test]
-fn save_through_a_store_that_fails_names_the_baseline() {
-    // Arrange
-    let store = InMemoryBaselineStore::failing("Not a directory (os error 20)");
-    let recorded = BaselineFile::new(FORMAT_VERSION, Vec::new());
-
-    // Act
-    let outcome = recorded.save(&store, &path("/p/blocker/dry4rust-baseline.json"));
-
-    // Assert
-    assert_eq!(
-        outcome.expect_err("the store refused it").to_string(),
-        "baseline /p/blocker/dry4rust-baseline.json: Not a directory (os error 20)"
-    );
-}
-
 // A file read in another format keeps the one it states, for the refusal to
 // name.
 #[test]

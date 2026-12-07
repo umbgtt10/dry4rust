@@ -10,6 +10,7 @@ use dry4rust::cli::analysis_output::AnalysisOutput;
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::cli_overrides::CliOverrides;
 use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
 use dry4rust::rust::rust_analyzer::RustAnalyzer;
 use dry4rust::source_path::SourcePath;
 
@@ -54,8 +55,11 @@ fn produce_ignoring_baseline_reports_what_produce_would_have_suppressed() {
         &CliOverrides::default(),
     )
     .expect("it analyses cleanly");
-    BaselineFile::record(judged.result())
-        .save(&fakes.baseline, &path("/p/dry4rust-baseline.json"))
+    BaselineFileWriter::new(&fakes.baseline)
+        .save(
+            &BaselineFile::record(judged.result()),
+            &path("/p/dry4rust-baseline.json"),
+        )
         .expect("the baseline is written");
     let overrides = CliOverrides::default().with_baseline(Some(path("dry4rust-baseline.json")));
 

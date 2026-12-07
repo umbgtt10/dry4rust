@@ -9,15 +9,13 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::source_path::SourcePath;
-use crate::storage_failure::StorageFailure;
-use crate::traits::source_tree::SourceTree;
 
 /// Decides which source files under a root are analysed.
 ///
-/// The walk itself belongs to a [`SourceTree`]; what it enters and what it
-/// keeps is decided here: never a `target/` directory, never a hidden one below
-/// the root, and only files with one of the extensions that no exclusion
-/// pattern matches.
+/// The walk itself belongs to a [`crate::traits::source_tree::SourceTree`],
+/// which is handed the scanner; what it enters and what it keeps is decided
+/// here: never a `target/` directory, never a hidden one below the root, and
+/// only files with one of the extensions that no exclusion pattern matches.
 pub struct Scanner {
     /// Root directory to scan.
     root: SourcePath,
@@ -76,11 +74,6 @@ impl Scanner {
     #[must_use]
     pub const fn root(&self) -> &SourcePath {
         &self.root
-    }
-
-    /// The source files `tree` holds under the root that this scanner admits.
-    pub fn scan_files(&self, tree: &dyn SourceTree) -> Result<Vec<SourcePath>, StorageFailure> {
-        tree.source_files(self)
     }
 
     #[must_use]

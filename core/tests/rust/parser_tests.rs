@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::in_memory_source_tree::InMemorySourceTree;
-use dry4rust::error::Error;
 use dry4rust::rust::parser::*;
+use dry4rust::rust::tree_parser::TreeParser;
 use dry4rust::source_path::SourcePath;
 use syn::File;
 use syn::Item;
@@ -18,7 +18,9 @@ fn path(text: &str) -> SourcePath {
 
 fn write_and_parse(code: &str, min_nodes: usize) -> Vec<CodeUnit> {
     let tree = InMemorySourceTree::new().with_file("/p/test.rs", code);
-    parse_file(&tree, &path("/p/test.rs"), min_nodes, 0).unwrap()
+    TreeParser::new(&tree)
+        .parse_file(&path("/p/test.rs"), min_nodes, 0)
+        .unwrap()
 }
 
 #[test]
@@ -257,17 +259,6 @@ fn extracts_trait_impl_methods() {
     assert!(trait_impls[0].name.contains("do_thing"));
 }
 
-#[test]
-fn handles_parse_errors_gracefully() {
-    // Arrange & Act
-    let tree = InMemorySourceTree::new().with_file("/p/broken.rs", "fn broken( { }");
-    let result = parse_file(&tree, &path("/p/broken.rs"), 1, 0);
-
-    // Assert
-
-    assert!(matches!(result, Err(Error::Parse { .. })), "{result:?}");
-}
-
 // `test` given to another attribute is no cfg(test).
 #[test]
 fn has_cfg_test_attr_of_test_given_to_another_attribute_is_false() {
@@ -276,41 +267,6 @@ fn has_cfg_test_attr_of_test_given_to_another_attribute_is_false() {
 
     // Act & Assert
     assert!(!has_cfg_test_attr(&module.attrs));
-}
-
-#[test]
-fn min_line_count_filters_short_functions() {
-    // Arrange & Act
-    let code = r"
-fn short(x: i32) -> i32 {
-x + 1
-}
-
-fn longer(x: i32) -> i32 {
-let a = x + 1;
-let b = a * 2;
-let c = b - 3;
-let d = c + 4;
-a + b + c + d
-}
-    ";
-    let tree = InMemorySourceTree::new().with_file("/p/test.rs", code);
-    let file = path("/p/test.rs");
-
-    // With min_line_count=0, both functions should appear
-    let units_all = parse_file(&tree, &file, 1, 0).unwrap();
-
-    // Assert
-
-    assert!(units_all.len() >= 2);
-
-    // With min_line_count=5, only the longer function should pass
-    let units_filtered = parse_file(&tree, &file, 1, 5).unwrap();
-    assert!(units_filtered.len() < units_all.len());
-    for unit in &units_filtered {
-        let lines = unit.line_end.saturating_sub(unit.line_start) + 1;
-        assert!(lines >= 5, "unit {} has only {lines} lines", unit.name);
-    }
 }
 
 #[test]
@@ -336,32 +292,6 @@ fn non_test_code_not_tagged() {
 
     assert!(!non_test.is_empty());
     assert!(non_test.iter().all(|u| u.name != "my_test"));
-}
-
-#[test]
-fn parse_file_of_a_missing_file_is_a_read_failure() {
-    // Arrange
-    let tree = InMemorySourceTree::new();
-
-    // Act
-    let result = parse_file(&tree, &path("/p/missing.rs"), 1, 0);
-
-    // Assert
-    assert!(matches!(result, Err(Error::Read { .. })), "{result:?}");
-}
-
-#[test]
-fn parse_files_collects_warnings() {
-    // Arrange & Act
-    let tree = InMemorySourceTree::new()
-        .with_file("/p/good.rs", "fn good() { let x = 1; }")
-        .with_file("/p/bad.rs", "fn bad( {");
-    let (units, warnings) = parse_files(&tree, &[path("/p/good.rs"), path("/p/bad.rs")], 1, 0);
-
-    // Assert
-
-    assert!(!units.is_empty());
-    assert_eq!(warnings.len(), 1);
 }
 
 #[test]

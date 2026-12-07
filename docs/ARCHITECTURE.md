@@ -17,7 +17,7 @@ format. It declares a trait for everything it needs from the machine, and
 parses the command line, prints, and returns the exit code. `cli` depends on
 `core`, never the reverse.
 
-`core/src` holds 89 source files, roughly 7,000 lines, one object each and
+`core/src` holds 92 source files, roughly 7,000 lines, one object each and
 records where `record-home` puts them. Five directories group the modules that
 answer one question between them: `groups/`, what an analysis finds -- the
 groups, the four kinds of them together (`Findings`), the statistics over them
@@ -84,7 +84,7 @@ bodies as further units, which then travel the same path.
 
 | module | responsibility |
 |---|---|
-| `scanner` | `Scanner`: the rules of the walk -- `descends_into` refuses `target/` and a hidden directory below the root, `admits` takes the extensions and the exclusions -- and `scan_files`, which hands them to a `SourceTree`. |
+| `scanner` | `Scanner`: the rules of the walk -- `descends_into` refuses `target/` and a hidden directory below the root, `admits` takes the extensions and the exclusions -- handed to a `SourceTree`'s `source_files`, which asks them as it walks. |
 | `source_path` | `SourcePath`, a path held as text with `/` as its only separator, compared by component and shown as it was given. |
 | `storage_failure` | `StorageFailure`, what a port's storage said: `Missing` or `Failed`, in the platform's words. |
 | `traits::source_tree` | `SourceTree`: the source files under a root, and a file's text. |
@@ -94,6 +94,7 @@ bodies as further units, which then travel the same path.
 | `traits::reporter` | `Reporter`: five section methods, plus `report` and `report_check` for a whole document, failing with `RenderFailure`. |
 | `analyzer` | `LanguageAnalyzer`, the trait every backend implements. One implementation today. |
 | `rust::parser` | `syn` -> `CodeUnit`, one per function, method and closure. |
+| `rust::tree_parser` | `TreeParser`, built with a `SourceTree`: reads a file, or several, and parses each with `rust::parser`. |
 | `rust::code_unit_extractor` | `CodeUnitExtractor`, the visitor that walks a parsed file and keeps each unit over the floors. |
 | `rust::size_floor` | `SizeFloor`, the floors a unit must reach -- its nodes and its lines -- the one rule a function and a closure are both held to. |
 | `rust::normalizer` | The normalisation rules, and the normalised function they return. |
@@ -115,10 +116,12 @@ bodies as further units, which then travel the same path.
 | `groups::near_duplicate::union_find` | Disjoint-set forest turning similar-pairs into groups. |
 | `groups::near_duplicate::similarity_pair` | One scored pair, and the ordered key a symmetric lookup needs. |
 | `cli::suppression::ignore_entry` | One duplicate somebody decided should stay, with their reason. |
-| `cli::suppression::ignore_file` | The ignore file: load and save through its store, add, prune, filter; an unreadable one is empty, an emptied one is removed. |
+| `cli::suppression::ignore_file` | The ignore file: load through its store, add, prune, filter; an absent one is empty, an unreadable one an error. |
+| `cli::suppression::ignore_file_writer` | `IgnoreFileWriter`, built with the store: saves the ignore file, and removes it when it records nothing. |
 | `cli::suppression::baseline_kind` | Which of the four group sets an entry was recorded from. |
 | `cli::suppression::baseline_entry` | One recorded group: kind, fingerprint, member count, names. |
-| `cli::suppression::baseline_file` | The file itself -- record, load and save through its store, the format it must be in, and where it lives. |
+| `cli::suppression::baseline_file` | The file itself -- record, load through its store, the format it must be in, and where it lives. |
+| `cli::suppression::baseline_file_writer` | `BaselineFileWriter`, built with the store: saves a baseline, naming it when the store refuses. |
 | `cli::suppression::baseline_filter` | Keeps the groups the baseline does not already account for. |
 | `threshold` | `Threshold`, a proportion that cannot be built out of range. |
 | `config` | `Config`: what a run is configured with, assembled from a `ConfigSource` -- the manifest's metadata first, `dry4rust.toml` over it -- and range-checked. |
