@@ -85,6 +85,8 @@ from source:
 |---|---|
 | Technology-free core | does `core` still touch no technology |
 | `cargo stern4rust` | do the house coding rules hold |
+| `cargo grout4rust` | do the house design rules hold |
+| `cargo shuck4rust` | do the house test rules hold |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
 | own duplication (`dry4rust`, from source) | did this change add duplicated code |
 | `cargo crap4rust` | is any function complex and untested |
@@ -166,7 +168,8 @@ ones, and at the same floor -- a baseline matches only at the floor it was
 recorded at:
 `cargo run --bin cargo-dry4rust -- dry4rust --path "$PWD" --exclude "$PWD/cli/tests" --exclude "$PWD/core/tests" --exclude "$PWD/fixture" --exclude "$PWD/validation" --exclude "$PWD/xtask" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
 
-All forty of stern4rust's rules (cargo-stern4rust 0.27.0) apply to every
+All the house rules -- cargo-stern4rust 0.29.0's, cargo-grout4rust 0.2.0's and
+cargo-shuck4rust 0.2.0's -- apply to every
 member -- `core`, `cli`, `validation` and `xtask` -- with nothing skipped,
 nothing selected, nothing baselined and nothing unconfigured. `stern4rust.toml`
 carries no `skip`, no `rules`, no `baseline` and no `[package.*]` section, and
@@ -246,6 +249,8 @@ checks' names; a `deny.toml` it cannot read exits 1, as advisories does, and the
 streamed output says which.
 
 `cargo install cargo-stern4rust`
+`cargo install cargo-grout4rust`
+`cargo install cargo-shuck4rust`
 `cargo install cargo-crap4rust`
 `cargo install cargo-twin4rust`
 `cargo install cargo-iceberg4rust`
