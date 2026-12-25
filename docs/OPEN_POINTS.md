@@ -93,6 +93,27 @@ The flag records what the parser saw -- `#[test]` attributes and `#[cfg(test)]`
 modules. A test helper in a non-test module, or a fixture builder used only by
 tests, is not marked and is analysed as production code.
 
+## `CommandDispatcher` is an octopus, recorded in the baseline
+
+cargo-octopus4rust, gated in stage 2 since 2026-12-25, refuses one body here:
+`CommandDispatcher` (`core/src/command_dispatcher.rs`). It holds six arms -- the
+analyzer, the reporter and the four ports `sources`, `config`, `ignore` and
+`baseline` -- and both its crossings, `dispatch` and `dispatch_analysed`, write
+all six on one path: crossings 2, knot 8, the knot at the default threshold of
+8. `octopus4rust-baseline.json` records it, with the owner's permission, so the
+gate fails only when a figure rises.
+
+The tool's first proposal (P3) is a reaction from `ports.sources` to
+`ports.config`, the pair those two methods write together: knot 8 -> 6,
+crossings still 2, with three new files --
+`core/src/reactions/sources_to_config.rs`,
+`core/src/facts_and_commands/sources_fact.rs` and
+`core/src/facts_and_commands/config_command.rs` -- past the placement limits.
+Each of the six reactions between two ports leaves the same 6; a reaction
+between the analyzer and a port leaves 8, and so does splitting the reporter
+off (P4). Whether to unwind the dispatcher, or to take it as the routing it is
+documented to be, is open.
+
 ## Related
 
 - [FORMULA.md](FORMULA.md) -- the scoring these limits apply to
