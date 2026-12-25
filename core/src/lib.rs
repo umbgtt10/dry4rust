@@ -8,26 +8,8 @@
 
 extern crate alloc;
 
-pub mod analysis;
-pub mod analysis_config;
-pub mod analyzer;
 pub mod cli;
-pub mod code_unit;
-pub mod code_unit_kind;
 pub mod command_dispatcher;
-pub mod config;
-pub mod error;
-pub mod file_config;
-pub mod fingerprint;
-pub mod groups;
-pub mod line_span;
-pub mod node;
-pub mod rust;
-pub mod scanner;
-pub mod source_path;
-pub mod stable_hasher;
-pub mod storage_failure;
-pub mod sub_unit;
-pub mod sub_unit_extractor;
-pub mod threshold;
-pub mod traits;
+pub mod detection;
+pub mod input;
+pub mod parsing;

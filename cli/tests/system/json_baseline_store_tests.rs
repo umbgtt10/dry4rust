@@ -7,13 +7,14 @@ use crate::common::group;
 use crate::common::result_with;
 use crate::common::source_path;
 use dry4rust::cli::baseline_command::BaselineCommand;
-use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
-use dry4rust::cli::suppression::baseline_entry::BaselineEntry;
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
-use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
-use dry4rust::cli::suppression::baseline_kind::BaselineKind;
-use dry4rust::config::Config;
-use dry4rust::traits::baseline_store::BaselineStore;
+use dry4rust::detection::suppression::baseline_constants::FORMAT_VERSION;
+use dry4rust::detection::suppression::baseline_entry::BaselineEntry;
+use dry4rust::detection::suppression::baseline_file::BaselineFile;
+use dry4rust::detection::suppression::baseline_file_reader::BaselineFileReader;
+use dry4rust::detection::suppression::baseline_file_writer::BaselineFileWriter;
+use dry4rust::detection::suppression::baseline_kind::BaselineKind;
+use dry4rust::detection::suppression::baseline_store::BaselineStore;
+use dry4rust::input::config::Config;
 use dry4rust_cli::system::json_baseline_store::JsonBaselineStore;
 use std::fs;
 use tempfile::TempDir;
@@ -44,7 +45,7 @@ fn load_of_a_directory_reports_what_the_filesystem_said_rather_than_absence() {
     let tmp = TempDir::new().expect("temp dir");
 
     // Act
-    let outcome = BaselineFile::load(&JsonBaselineStore::new(), &source_path(tmp.path()));
+    let outcome = BaselineFileReader::new(&JsonBaselineStore::new()).load(&source_path(tmp.path()));
 
     // Assert
     let message = outcome
@@ -66,7 +67,7 @@ fn load_of_a_malformed_baseline_is_an_error_rather_than_an_empty_one() {
     fs::write(&path, "{ this is not json").expect("write");
 
     // Act
-    let outcome = BaselineFile::load(&JsonBaselineStore::new(), &source_path(&path));
+    let outcome = BaselineFileReader::new(&JsonBaselineStore::new()).load(&source_path(&path));
 
     // Assert
     assert!(
@@ -83,7 +84,7 @@ fn load_of_a_missing_baseline_names_the_command_that_would_record_one() {
     let path = tmp.path().join("dry4rust-baseline.json");
 
     // Act
-    let outcome = BaselineFile::load(&JsonBaselineStore::new(), &source_path(&path));
+    let outcome = BaselineFileReader::new(&JsonBaselineStore::new()).load(&source_path(&path));
 
     // Assert
     let message = outcome.expect_err("nothing is there to load").to_string();
@@ -96,12 +97,13 @@ fn load_of_what_save_wrote_reads_back_every_kind() {
     // Arrange
     let tmp = TempDir::new().expect("temp dir");
     let file = source_path(&tmp.path().join("dry4rust-baseline.json"));
-    let recorded = BaselineFile::record(&result_with(
+    let recorded = result_with(
         vec![group(0x11, &["a", "b"])],
         vec![group(0x22, &["c", "d"])],
         vec![group(0x33, &["e", "f"])],
         vec![group(0x44, &["g", "h"])],
-    ));
+    )
+    .record_baseline();
     JsonBaselineStore::new()
         .save(&file, &recorded)
         .expect("written");
@@ -128,12 +130,13 @@ fn load_of_what_save_wrote_returns_the_same_recording() {
     // Arrange
     let tmp = TempDir::new().expect("temp dir");
     let file = source_path(&tmp.path().join("dry4rust-baseline.json"));
-    let recorded = BaselineFile::record(&result_with(
+    let recorded = result_with(
         vec![group(0x11, &["a", "b"])],
         vec![group(0x22, &["c", "d"])],
         vec![],
         vec![],
-    ));
+    )
+    .record_baseline();
     JsonBaselineStore::new()
         .save(&file, &recorded)
         .expect("written");
@@ -164,11 +167,9 @@ fn run_outside_dry_run_writes_a_baseline_that_loads_back() {
 
     // Assert
     assert!(text.contains("Recorded 1 groups"), "{text}");
-    let written = BaselineFile::load(
-        &JsonBaselineStore::new(),
-        &source_path(&tmp.path().join("dry4rust-baseline.json")),
-    )
-    .expect("what was written is what this build reads");
+    let written = BaselineFileReader::new(&JsonBaselineStore::new())
+        .load(&source_path(&tmp.path().join("dry4rust-baseline.json")))
+        .expect("what was written is what this build reads");
     assert_eq!(written.len(), 1);
 }
 
@@ -177,12 +178,8 @@ fn save_creates_the_directory_above_and_ends_the_document_with_a_newline() {
     // Arrange
     let tmp = TempDir::new().expect("temp dir");
     let file = tmp.path().join("ci").join("dry4rust-baseline.json");
-    let recorded = BaselineFile::record(&result_with(
-        vec![group(0x11, &["a", "b"])],
-        vec![],
-        vec![],
-        vec![],
-    ));
+    let recorded =
+        result_with(vec![group(0x11, &["a", "b"])], vec![], vec![], vec![]).record_baseline();
 
     // Act
     JsonBaselineStore::new()
@@ -226,12 +223,8 @@ fn save_writes_a_kind_by_its_name_rather_than_its_position() {
     // Arrange
     let tmp = TempDir::new().expect("temp dir");
     let file = tmp.path().join("dry4rust-baseline.json");
-    let recorded = BaselineFile::record(&result_with(
-        vec![],
-        vec![],
-        vec![group(0x11, &["a", "b"])],
-        vec![],
-    ));
+    let recorded =
+        result_with(vec![], vec![], vec![group(0x11, &["a", "b"])], vec![]).record_baseline();
 
     // Act
     JsonBaselineStore::new()

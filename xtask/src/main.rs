@@ -14,6 +14,7 @@ use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::grout_gate::GroutGate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
+use serge4rust::gates::mudball_gate::MudballGate;
 use serge4rust::gates::shear_gate::ShearGate;
 use serge4rust::gates::shuck_gate::ShuckGate;
 use serge4rust::gates::stage::Stage;
@@ -144,6 +145,13 @@ fn run_stage2() -> ExitCode {
     // corrections edit manifests only, so they move nothing the gates behind it
     // measure, and it costs a second.
     let shear = ShearGate::new(&runner, manifest_path.clone());
+    // Then the dependency DAG: every import between a crate's files, and every
+    // dependency between the workspace's crates, dev-dependencies included,
+    // following the folder tree, against mudball4rust-baseline.json, which
+    // holds the figures and no offence. After cargo-shear, whose corrections
+    // drop dependencies it reads; before dry4rust, for stern4rust's reason:
+    // its corrections move files.
+    let mudball = MudballGate::new(&runner, manifest_path.clone());
     // Last in stage 2: its advisories change without the code changing (see DenyGate).
     let deny = DenyGate::new(&runner, manifest_path.clone(), DENY_FETCH_ATTEMPTS);
 
@@ -203,7 +211,7 @@ fn run_stage2() -> ExitCode {
     );
 
     let gates: Vec<&dyn Gate> = vec![
-        &boundary, &stern, &grout, &shuck, &shear, &dry, &crap, &twin, &iceberg, &deny,
+        &boundary, &stern, &grout, &shuck, &shear, &mudball, &dry, &crap, &twin, &iceberg, &deny,
     ];
 
     match Stage::new(gates).run() {

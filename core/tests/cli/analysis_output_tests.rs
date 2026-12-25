@@ -9,10 +9,9 @@ use crate::support::in_memory_source_tree::InMemorySourceTree;
 use dry4rust::cli::analysis_output::AnalysisOutput;
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::cli_overrides::CliOverrides;
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
-use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
-use dry4rust::rust::rust_analyzer::RustAnalyzer;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::suppression::baseline_file_writer::BaselineFileWriter;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::rust::rust_analyzer::RustAnalyzer;
 
 const DUPLICATED: &str = r"pub fn process_data(input: Vec<i32>) -> i32 {
     let mut sum = 0;
@@ -57,7 +56,7 @@ fn produce_ignoring_baseline_reports_what_produce_would_have_suppressed() {
     .expect("it analyses cleanly");
     BaselineFileWriter::new(&fakes.baseline)
         .save(
-            &BaselineFile::record(judged.result()),
+            &judged.result().record_baseline(),
             &path("/p/dry4rust-baseline.json"),
         )
         .expect("the baseline is written");

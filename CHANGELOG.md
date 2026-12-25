@@ -9,6 +9,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The library's every import follows its folder tree as one DAG, which
+cargo-mudball4rust 0.1.0 holds. **Breaking for `dry4rust-core`'s library
+API**: modules move and seven functions move to the types they belong
+beside. The binary behaves as before.
+
+### Changed
+- **`dry4rust-core` is four folders deep in one direction.** `input::` holds
+  what a run starts from, `parsing::` turns source into units, `detection::`
+  finds and suppresses the groups, and `cli::` runs the commands; each
+  reaches only those before it, and a port sits beside the records it names,
+  so `traits::` is gone. Every module that moved, old path then new, under
+  the library `dry4rust::`:
+  - `source_path`, `storage_failure`, `error`, `scanner`, `threshold`,
+    `analysis_config`, `config` and `file_config` -> `input::source_path`,
+    `input::storage_failure`, `input::error`, `input::scanner`,
+    `input::threshold`, `input::analysis_config`, `input::config` and
+    `input::file_config`;
+  - `traits::source_tree` and `traits::config_source` ->
+    `input::source_tree` and `input::config_source`;
+  - `node::*` -> `parsing::node::*`, which also takes `stable_hasher` and
+    `fingerprint` -> `parsing::node::stable_hasher` and
+    `parsing::node::fingerprint`;
+  - `code_unit`, `code_unit_kind`, `line_span`, `sub_unit`,
+    `sub_unit_extractor` and `analyzer` -> `parsing::units::code_unit`,
+    `parsing::units::code_unit_kind`, `parsing::units::line_span`,
+    `parsing::units::sub_unit`, `parsing::units::sub_unit_extractor` and
+    `parsing::units::analyzer`;
+  - `rust::*` -> `parsing::rust::*`, `rust::normalizer::*` included;
+  - `analysis` -> `detection::analysis`, and `groups::findings` ->
+    `detection::findings`;
+  - `groups::duplicate_group` and `groups::duplication_stats` ->
+    `detection::groups::duplicate_group` and
+    `detection::groups::duplication_stats`;
+  - `groups::near_duplicate::*` -> `detection::near_duplicate::*`;
+  - `cli::suppression::*` -> `detection::suppression::*`, which also takes
+    `traits::baseline_store` and `traits::ignore_store` ->
+    `detection::suppression::baseline_store` and
+    `detection::suppression::ignore_store`;
+  - `traits::reporter` -> `cli::output::reporter`.
+- **A function that closed a loop between two files moves to the side that
+  does the work.** `BaselineFile::load(store, path)`,
+  `IgnoreFile::load(store, root)` and `Config::load(source, root)` are
+  `detection::suppression::baseline_file_reader::BaselineFileReader::new(store).load(path)`,
+  `detection::suppression::ignore_file_reader::IgnoreFileReader::new(store).load(root)`
+  and `input::config_reader::ConfigReader::new(source).load(root)`, as the
+  writers already were. `BaselineFile::record(&analysis)` is
+  `analysis.record_baseline()`. `SubUnit::extract_sub_units(node, min)` is
+  `SubUnitExtractor::new(min).extract(node)`, and
+  `DuplicateGroup::find_near_duplicates(units, threshold, exact)` is
+  `NearDuplicateFinder::new(threshold).find(units, exact)`, the calls they
+  only forwarded. `NormalizedNode::reindex_placeholders(node)` is
+  `parsing::node::placeholder_reindexer::PlaceholderReindexer::reindex_placeholders(node)`.
+  `rust::parser::has_test_attr` and `has_cfg_test_attr` are
+  `parsing::rust::test_attributes::has_test_attr` and `has_cfg_test_attr`.
+  Each does what it did; tests moved with the code they test, renamed where
+  the function they call is, none was removed and no assertion changed.
+
+- **Stage 2 gates the dependency DAG**, on serge4rust 0.3.6: `cargo
+  mudball4rust` runs after cargo-shear and before dry4rust, over every member,
+  against `mudball4rust-baseline.json`, which holds the figures and no
+  offence.
+
+### Added
+- `SubUnit::into_code_unit(parent)`, the code unit a sub-unit is inside the
+  function it was found in -- the conversion `Analysis` made inline.
+
 ## [0.7.0] - 2026-12-07
 
 Every store and source tree enters through a constructor, as stern4rust

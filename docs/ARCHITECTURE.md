@@ -17,25 +17,41 @@ format. It declares a trait for everything it needs from the machine, and
 parses the command line, prints, and returns the exit code. `cli` depends on
 `core`, never the reverse.
 
-`core/src` holds 92 source files, roughly 7,000 lines, one object each and
-records where `record-home` puts them. Five directories group the modules that
-answer one question between them: `groups/`, what an analysis finds -- the
-groups, the four kinds of them together (`Findings`), the statistics over them
--- with `near_duplicate/`, which only `duplicate_group` reaches, under it;
-`cli/`, one file per command, with `checking/`,
-`output/` -- the text reporter -- and `suppression/`, the two ways duplication
-is kept out of a report, under it; `node/`, the normalised tree, the kinds its
-nodes are named by, and the encoder and the placeholder collector that read it;
-`rust/`, the only `LanguageAnalyzer` there is; and `traits/`, the ports.
+`core/src` holds 100 source files, roughly 7,000 lines, one object each and
+records where `record-home` puts them. Beside `lib.rs` sits one file,
+`command_dispatcher`, which nothing else in the crate imports, and four
+directories, each answering one question, in the order they depend on each
+other:
 
-The house rules allow twenty files at the top of `src/` and five directories
-under it. Both were full on 2026-11-14, when `Findings` needed a place:
-`groups/` took `duplicate_group` and `duplication_stats` from the top and
-`near_duplicate/` from beside it, and `line_span` took one of the slots that
-freed. Eighteen files sit beside `lib.rs` and five directories under `src/`,
-`traits/` having taken the fifth when `suppression/` moved under `cli/`. The
-next directory forces a grouping decision rather than another loose one, which
-is what the limits are for.
+- `input/`, what a run starts from: the paths and the walk, the source tree
+  and the configuration sources -- `SourceTree` and `ConfigSource` beside
+  what they name -- the configuration they assemble, its thresholds, and the
+  errors and storage failures reading them can end in.
+- `parsing/`, source turned into units: `node/`, the normalised tree, the
+  kinds its nodes are named by, its encoder, hasher and fingerprint, and the
+  placeholder collector and reindexer that read it; `units/`, the code units,
+  the sub-units inside a body and `LanguageAnalyzer`, the port that makes them;
+  and `rust/`, the only `LanguageAnalyzer` there is.
+- `detection/`, what an analysis finds: `Analysis` and `Findings` over
+  `groups/`, the groups and the statistics over them, `near_duplicate/`, which
+  closes similar pairs into groups, and `suppression/`, the two ways
+  duplication is kept out of a report, with `IgnoreStore` and `BaselineStore`
+  beside the files they hold.
+- `cli/`, one file per command, with `checking/`, what `check` and `cleanup`
+  measure with, and `output/`, the `Reporter` port beside the documents it
+  writes and the text reporter.
+
+Every import between the crate's files follows that tree as one DAG, as
+`cargo mudball4rust` holds it: a subfolder never imports a file of a folder
+above it, and no folder's entries depend on each other in a loop. So `input/`
+reaches nothing of the crate's, `parsing/` reaches `input/`, `detection/`
+both, and `cli/` all three. A port sits beside the records it names rather
+than in a folder of ports, because a folder of ports names the records of
+every layer and is reached from every layer, which no DAG admits.
+
+The house rules allow twenty files in a directory and five directories under
+it, and the tests mirror the sources with `support/` beside them, so the top
+of `src/` holds four directories and `tests/` five.
 
 ## Pipeline
 
@@ -84,50 +100,55 @@ bodies as further units, which then travel the same path.
 
 | module | responsibility |
 |---|---|
-| `scanner` | `Scanner`: the rules of the walk -- `descends_into` refuses `target/` and a hidden directory below the root, `admits` takes the extensions and the exclusions -- handed to a `SourceTree`'s `source_files`, which asks them as it walks. |
-| `source_path` | `SourcePath`, a path held as text with `/` as its only separator, compared by component and shown as it was given. |
-| `storage_failure` | `StorageFailure`, what a port's storage said: `Missing` or `Failed`, in the platform's words. |
-| `traits::source_tree` | `SourceTree`: the source files under a root, and a file's text. |
-| `traits::config_source` | `ConfigSource`: what a `dry4rust.toml`, or a `Cargo.toml`'s metadata table, states. |
-| `traits::ignore_store` | `IgnoreStore`: the ignore file's load, save and remove. |
-| `traits::baseline_store` | `BaselineStore`: a baseline's load and save. |
-| `traits::reporter` | `Reporter`: five section methods, plus `report` and `report_check` for a whole document, failing with `RenderFailure`. |
-| `analyzer` | `LanguageAnalyzer`, the trait every backend implements. One implementation today. |
-| `rust::parser` | `syn` -> `CodeUnit`, one per function, method and closure. |
-| `rust::tree_parser` | `TreeParser`, built with a `SourceTree`: reads a file, or several, and parses each with `rust::parser`. |
-| `rust::code_unit_extractor` | `CodeUnitExtractor`, the visitor that walks a parsed file and keeps each unit over the floors. |
-| `rust::size_floor` | `SizeFloor`, the floors a unit must reach -- its nodes and its lines -- the one rule a function and a closure are both held to. |
-| `rust::normalizer` | The normalisation rules, and the normalised function they return. |
-| `rust::normalizer::normalization_context` | `NormalizationContext`: every normalisation rule, a method per syntax category, and the placeholder counters they share, so the context that numbers the placeholders is `self` rather than a `&mut` threaded through every call. Two identifiers map to the same placeholder only within one context. |
-| `rust::normalizer::normalized_fn` | `NormalizedFn`, a normalised function's signature and body, named and kept apart. |
-| `node::normalized_node` | `NormalizedNode`, the normalised tree, with `NormalizedNode::count_nodes` and `NormalizedNode::reindex_placeholders`. |
-| `node::node_kind` and its kinds | `NodeKind`, and `LiteralKind`, `PlaceholderKind`, `BinOpKind` and `UnOpKind` in `node::literal_kind`, `node::placeholder_kind`, `node::bin_op_kind` and `node::un_op_kind` -- the vocabulary a node is named in. |
-| `node::placeholder_order_collector` | The placeholders of a tree in first-occurrence order, which is what `reindex_placeholders` renumbers by. |
-| `fingerprint` | `Fingerprint`, a hashed `NormalizedNode`. |
-| `node::node_encoder` | The byte format a fingerprint is computed over -- variants by name, children counted. |
-| `stable_hasher` | FNV-1a 64, defined here so a fingerprint survives a toolchain upgrade. |
-| `line_span` | `LineSpan`, the lines a unit spans, its first and its last counted: what the line floor and the statistics both count. |
-| `sub_unit` / `sub_unit_extractor` | Compound structures inside a body, as further comparable units. |
-| `groups::duplicate_group` | `DuplicateGroup`, exact grouping, and the statistics computed over the groups. |
-| `groups::findings` | `Findings`, the four kinds of group a run finds -- exact and near, over whole units and within them -- set aside by the ignore file and the baseline, and counted, as one. |
-| `groups::near_duplicate::near_duplicate_finder` | Candidate filtering and transitive closure into groups. |
-| `groups::near_duplicate::pair_scanner` | Which pairs are worth scoring, and their scores. |
-| `groups::near_duplicate::similarity` | The Dice score between two normalised trees. |
-| `groups::near_duplicate::union_find` | Disjoint-set forest turning similar-pairs into groups. |
-| `groups::near_duplicate::similarity_pair` | One scored pair, and the ordered key a symmetric lookup needs. |
-| `cli::suppression::ignore_entry` | One duplicate somebody decided should stay, with their reason. |
-| `cli::suppression::ignore_file` | The ignore file: load through its store, add, prune, filter; an absent one is empty, an unreadable one an error. |
-| `cli::suppression::ignore_file_writer` | `IgnoreFileWriter`, built with the store: saves the ignore file, and removes it when it records nothing. |
-| `cli::suppression::baseline_kind` | Which of the four group sets an entry was recorded from. |
-| `cli::suppression::baseline_entry` | One recorded group: kind, fingerprint, member count, names. |
-| `cli::suppression::baseline_file` | The file itself -- record, load through its store, the format it must be in, and where it lives. |
-| `cli::suppression::baseline_file_writer` | `BaselineFileWriter`, built with the store: saves a baseline, naming it when the store refuses. |
-| `cli::suppression::baseline_filter` | Keeps the groups the baseline does not already account for. |
-| `threshold` | `Threshold`, a proportion that cannot be built out of range. |
-| `config` | `Config`: what a run is configured with, assembled from a `ConfigSource` -- the manifest's metadata first, `dry4rust.toml` over it -- and range-checked. |
-| `file_config` | What `dry4rust.toml` and `[package.metadata.dry4rust]` may state, a `with_` step per field. |
-| `analysis_config` | The two floors a language analyzer needs, and nothing else. |
-| `analysis` | `Analysis`, what a run returns, and `Analysis::analyze` and `Analysis::analyze_units` -- the pipeline as one call. |
+| `input::scanner` | `Scanner`: the rules of the walk -- `descends_into` refuses `target/` and a hidden directory below the root, `admits` takes the extensions and the exclusions -- handed to a `SourceTree`'s `source_files`, which asks them as it walks. |
+| `input::source_path` | `SourcePath`, a path held as text with `/` as its only separator, compared by component and shown as it was given. |
+| `input::storage_failure` | `StorageFailure`, what a port's storage said: `Missing` or `Failed`, in the platform's words. |
+| `input::source_tree` | `SourceTree`: the source files under a root, and a file's text. |
+| `input::config_source` | `ConfigSource`: what a `dry4rust.toml`, or a `Cargo.toml`'s metadata table, states. |
+| `detection::suppression::ignore_store` | `IgnoreStore`: the ignore file's load, save and remove. |
+| `detection::suppression::baseline_store` | `BaselineStore`: a baseline's load and save. |
+| `cli::output::reporter` | `Reporter`: five section methods, plus `report` and `report_check` for a whole document, failing with `RenderFailure`. |
+| `parsing::units::analyzer` | `LanguageAnalyzer`, the trait every backend implements. One implementation today. |
+| `parsing::rust::parser` | `syn` -> `CodeUnit`, one per function, method and closure. |
+| `parsing::rust::tree_parser` | `TreeParser`, built with a `SourceTree`: reads a file, or several, and parses each with `rust::parser`. |
+| `parsing::rust::code_unit_extractor` | `CodeUnitExtractor`, the visitor that walks a parsed file and keeps each unit over the floors. |
+| `parsing::rust::test_attributes` | `has_test_attr` and `has_cfg_test_attr`, which tell the extractor a unit is test code. |
+| `parsing::rust::size_floor` | `SizeFloor`, the floors a unit must reach -- its nodes and its lines -- the one rule a function and a closure are both held to. |
+| `parsing::rust::normalizer` | The normalisation rules, and the normalised function they return. |
+| `parsing::rust::normalizer::normalization_context` | `NormalizationContext`: every normalisation rule, a method per syntax category, and the placeholder counters they share, so the context that numbers the placeholders is `self` rather than a `&mut` threaded through every call. Two identifiers map to the same placeholder only within one context. |
+| `parsing::rust::normalizer::normalized_fn` | `NormalizedFn`, a normalised function's signature and body, named and kept apart. |
+| `parsing::node::normalized_node` | `NormalizedNode`, the normalised tree, with `NormalizedNode::count_nodes`. |
+| `parsing::node::placeholder_reindexer` | `PlaceholderReindexer::reindex_placeholders`: a sub-tree's placeholders renumbered from zero per kind, in the order the collector gives them. |
+| `parsing::node::node_kind` and its kinds | `NodeKind`, and `LiteralKind`, `PlaceholderKind`, `BinOpKind` and `UnOpKind` in `node::literal_kind`, `node::placeholder_kind`, `node::bin_op_kind` and `node::un_op_kind` -- the vocabulary a node is named in. |
+| `parsing::node::placeholder_order_collector` | The placeholders of a tree in first-occurrence order, which is what `reindex_placeholders` renumbers by. |
+| `parsing::node::fingerprint` | `Fingerprint`, a hashed `NormalizedNode`. |
+| `parsing::node::node_encoder` | The byte format a fingerprint is computed over -- variants by name, children counted. |
+| `parsing::node::stable_hasher` | FNV-1a 64, defined here so a fingerprint survives a toolchain upgrade. |
+| `parsing::units::line_span` | `LineSpan`, the lines a unit spans, its first and its last counted: what the line floor and the statistics both count. |
+| `parsing::units::sub_unit` / `sub_unit_extractor` | Compound structures inside a body, as further comparable units, each turned into a code unit of the function it sits in. |
+| `detection::groups::duplicate_group` | `DuplicateGroup`, exact grouping, and the statistics computed over the groups. |
+| `detection::findings` | `Findings`, the four kinds of group a run finds -- exact and near, over whole units and within them -- set aside by the ignore file and the baseline, and counted, as one. |
+| `detection::near_duplicate::near_duplicate_finder` | Candidate filtering and transitive closure into groups. |
+| `detection::near_duplicate::pair_scanner` | Which pairs are worth scoring, and their scores. |
+| `detection::near_duplicate::similarity` | The Dice score between two normalised trees. |
+| `detection::near_duplicate::union_find` | Disjoint-set forest turning similar-pairs into groups. |
+| `detection::near_duplicate::similarity_pair` | One scored pair, and the ordered key a symmetric lookup needs. |
+| `detection::suppression::ignore_entry` | One duplicate somebody decided should stay, with their reason. |
+| `detection::suppression::ignore_file` | The ignore file: add, prune, filter, and where it lives. |
+| `detection::suppression::ignore_file_reader` | `IgnoreFileReader`, built with the store: loads the ignore file; an absent one is empty, an unreadable one an error. |
+| `detection::suppression::ignore_file_writer` | `IgnoreFileWriter`, built with the store: saves the ignore file, and removes it when it records nothing. |
+| `detection::suppression::baseline_kind` | Which of the four group sets an entry was recorded from. |
+| `detection::suppression::baseline_entry` | One recorded group: kind, fingerprint, member count, names. |
+| `detection::suppression::baseline_file` | The file itself -- its entries, what it admits, and where it lives. |
+| `detection::suppression::baseline_file_reader` | `BaselineFileReader`, built with the store: loads a baseline, refusing one that is missing, unreadable or in another format. |
+| `detection::suppression::baseline_file_writer` | `BaselineFileWriter`, built with the store: saves a baseline, naming it when the store refuses. |
+| `detection::suppression::baseline_filter` | Keeps the groups the baseline does not already account for. |
+| `input::threshold` | `Threshold`, a proportion that cannot be built out of range. |
+| `input::config` | `Config`: what a run is configured with, range-checked. |
+| `input::config_reader` | `ConfigReader`, built with a `ConfigSource`: the manifest's metadata first, `dry4rust.toml` over it, a file that is not there stating nothing. |
+| `input::file_config` | What `dry4rust.toml` and `[package.metadata.dry4rust]` may state, a `with_` step per field. |
+| `input::analysis_config` | The two floors a language analyzer needs, and nothing else. |
+| `detection::analysis` | `Analysis`, what a run returns, `Analysis::analyze` and `Analysis::analyze_units` -- the pipeline as one call -- and `Analysis::record_baseline`, the baseline of everything it found. |
 | `cli::cli_error` | `CliError` and the exit code each variant maps to. |
 | `cli::command` | The commands, as the core dispatches them. |
 | `cli::command_outcome` | What a command produced: the text to print, the verdict that sets the exit code once it is printed, and the analysis's warnings. |
@@ -143,7 +164,7 @@ bodies as further units, which then travel the same path.
 | `cli::output::check_breach` | One exceeded ceiling and the groups behind it. |
 | `cli::output::group_section` | One headed section of a text report, and how its groups read. |
 | `cli::output::display_path` | `DisplayPath::of`, a file as a reporter shows it: relative to the base when it lies under one. |
-| `groups::duplication_stats` | `DuplicationStats`, the counts and percentages a report states. |
+| `detection::groups::duplication_stats` | `DuplicationStats`, the counts and percentages a report states. |
 | `cli::output::text_reporter` | `TextReporter`, the core's implementation of `Reporter`. |
 
 And in `cli/src`, the crate that talks to the machine:
@@ -204,7 +225,7 @@ tool's actual opinion:
   with each other and with nothing else.
 
 Placeholders are positional, which means they only mean anything relative to
-one `NormalizationContext`. `reindex_placeholders` re-bases a sub-tree so an
+one `NormalizationContext`. `PlaceholderReindexer` re-bases a sub-tree so an
 extracted fragment can be compared against another extracted fragment.
 
 ## CLI layer

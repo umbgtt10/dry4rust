@@ -4,21 +4,21 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::in_memory_baseline_store::InMemoryBaselineStore;
-use dry4rust::analysis::Analysis;
-use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
-use dry4rust::cli::suppression::baseline_entry::BaselineEntry;
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
-use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
-use dry4rust::cli::suppression::baseline_filter::BaselineFilter;
-use dry4rust::cli::suppression::baseline_kind::BaselineKind;
-use dry4rust::code_unit::CodeUnit;
-use dry4rust::code_unit_kind::CodeUnitKind;
-use dry4rust::config::Config;
-use dry4rust::fingerprint::Fingerprint;
-use dry4rust::groups::duplicate_group::DuplicateGroup;
-use dry4rust::node::node_kind::NodeKind;
-use dry4rust::node::normalized_node::NormalizedNode;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::analysis::Analysis;
+use dry4rust::detection::groups::duplicate_group::DuplicateGroup;
+use dry4rust::detection::suppression::baseline_constants::FORMAT_VERSION;
+use dry4rust::detection::suppression::baseline_entry::BaselineEntry;
+use dry4rust::detection::suppression::baseline_file::BaselineFile;
+use dry4rust::detection::suppression::baseline_file_writer::BaselineFileWriter;
+use dry4rust::detection::suppression::baseline_filter::BaselineFilter;
+use dry4rust::detection::suppression::baseline_kind::BaselineKind;
+use dry4rust::input::config::Config;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::node::fingerprint::Fingerprint;
+use dry4rust::parsing::node::node_kind::NodeKind;
+use dry4rust::parsing::node::normalized_node::NormalizedNode;
+use dry4rust::parsing::units::code_unit::CodeUnit;
+use dry4rust::parsing::units::code_unit_kind::CodeUnitKind;
 use std::collections::BTreeSet;
 
 /// A baseline in effect, recording each group under the kind it is paired

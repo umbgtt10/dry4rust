@@ -6,15 +6,15 @@
 use alloc::string::String;
 use core::fmt::Write as _;
 
-use crate::analysis::Analysis;
 use crate::cli::checking::stale_report::StaleReport;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::ignore_entry_line::IgnoreEntryLine;
-use crate::cli::suppression::ignore_file::IgnoreFile;
-use crate::cli::suppression::ignore_file_writer::IgnoreFileWriter;
-use crate::source_path::SourcePath;
-use crate::traits::ignore_store::IgnoreStore;
+use crate::detection::analysis::Analysis;
+use crate::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use crate::detection::suppression::ignore_file_writer::IgnoreFileWriter;
+use crate::detection::suppression::ignore_store::IgnoreStore;
+use crate::input::source_path::SourcePath;
 
 /// `cleanup`: drop ignore entries whose fingerprint no longer matches anything.
 ///
@@ -51,7 +51,7 @@ impl<'a> CleanupCommand<'a> {
     /// is there and cannot be read, and [`crate::cli::cli_error::CliError::Io`]
     /// if it cannot be written.
     pub fn run(&self) -> CliResult<CommandOutcome> {
-        let ignore_file = IgnoreFile::load(self.store, self.root)?;
+        let ignore_file = IgnoreFileReader::new(self.store).load(self.root)?;
         let taken;
 
         let report = if self.dry_run {

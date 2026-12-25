@@ -3,8 +3,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::groups::duplicate_group::DuplicateGroup;
-use crate::groups::duplication_stats::DuplicationStats;
+use crate::detection::groups::duplicate_group::DuplicateGroup;
+use crate::detection::groups::duplication_stats::DuplicationStats;
 
 /// Everything a full report shows, handed to a reporter in one piece.
 ///

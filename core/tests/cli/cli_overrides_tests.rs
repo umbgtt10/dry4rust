@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: MIT
 
 use dry4rust::cli::cli_overrides::CliOverrides;
-use dry4rust::config::Config;
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::config::Config;
+use dry4rust::input::source_path::SourcePath;
 
 #[test]
 fn apply_to_appends_excludes_rather_than_replacing_the_configured_ones() {

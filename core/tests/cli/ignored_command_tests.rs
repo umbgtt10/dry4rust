@@ -6,7 +6,7 @@
 use crate::support::in_memory_ignore_store::InMemoryIgnoreStore;
 use dry4rust::cli::ignore_command::IgnoreCommand;
 use dry4rust::cli::ignored_command::IgnoredCommand;
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::source_path::SourcePath;
 
 fn root() -> SourcePath {
     SourcePath::new(String::from("/p"))

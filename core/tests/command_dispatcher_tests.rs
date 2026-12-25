@@ -11,8 +11,8 @@ use dry4rust::cli::cli_overrides::CliOverrides;
 use dry4rust::cli::command::Command;
 use dry4rust::cli::output::text_reporter::TextReporter;
 use dry4rust::command_dispatcher::CommandDispatcher;
-use dry4rust::rust::rust_analyzer::RustAnalyzer;
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::rust::rust_analyzer::RustAnalyzer;
 
 const DUPLICATED: &str = r"pub fn process_data(input: Vec<i32>) -> i32 {
     let mut sum = 0;

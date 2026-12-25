@@ -5,7 +5,7 @@
 
 use core::fmt;
 
-use crate::cli::suppression::ignore_entry::IgnoreEntry;
+use crate::detection::suppression::ignore_entry::IgnoreEntry;
 
 /// One ignore entry as a single report line.
 ///

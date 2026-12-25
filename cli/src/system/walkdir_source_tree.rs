@@ -6,10 +6,10 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
-use dry4rust::scanner::Scanner;
-use dry4rust::source_path::SourcePath;
-use dry4rust::storage_failure::StorageFailure;
-use dry4rust::traits::source_tree::SourceTree;
+use dry4rust::input::scanner::Scanner;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::input::source_tree::SourceTree;
+use dry4rust::input::storage_failure::StorageFailure;
 use walkdir::WalkDir;
 
 use crate::system::disk_file::DiskFile;

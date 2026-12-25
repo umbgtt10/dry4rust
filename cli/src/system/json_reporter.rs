@@ -7,10 +7,10 @@ use dry4rust::cli::output::check_breach::CheckBreach;
 use dry4rust::cli::output::display_path::DisplayPath;
 use dry4rust::cli::output::render_failure::RenderFailure;
 use dry4rust::cli::output::report::Report;
-use dry4rust::groups::duplicate_group::DuplicateGroup;
-use dry4rust::groups::duplication_stats::DuplicationStats;
-use dry4rust::source_path::SourcePath;
-use dry4rust::traits::reporter::Reporter;
+use dry4rust::cli::output::reporter::Reporter;
+use dry4rust::detection::groups::duplicate_group::DuplicateGroup;
+use dry4rust::detection::groups::duplication_stats::DuplicationStats;
+use dry4rust::input::source_path::SourcePath;
 use serde_json::to_string_pretty;
 
 pub struct JsonReporter {

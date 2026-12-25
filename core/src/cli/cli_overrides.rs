@@ -6,10 +6,10 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::config::Config;
-use crate::error::Result;
-use crate::source_path::SourcePath;
-use crate::threshold::Threshold;
+use crate::input::config::Config;
+use crate::input::error::Result;
+use crate::input::source_path::SourcePath;
+use crate::input::threshold::Threshold;
 
 /// Optional CLI overrides applied on top of file-based config.
 #[derive(Debug, Clone, Default)]
@@ -33,7 +33,7 @@ impl CliOverrides {
     ///
     /// # Errors
     ///
-    /// Returns [`crate::error::Error::InvalidConfig`] when `--threshold` is
+    /// Returns [`crate::input::error::Error::InvalidConfig`] when `--threshold` is
     /// outside the range a similarity score can occupy.
     pub fn apply_to(&self, config: Config) -> Result<Config> {
         let mut config = config;

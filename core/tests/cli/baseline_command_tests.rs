@@ -8,8 +8,8 @@ use crate::common::result_with;
 use crate::support::in_memory_baseline_store::InMemoryBaselineStore;
 use dry4rust::cli::baseline_command::BaselineCommand;
 use dry4rust::cli::cli_error::CliError;
-use dry4rust::config::Config;
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::config::Config;
+use dry4rust::input::source_path::SourcePath;
 
 fn path(text: &str) -> SourcePath {
     SourcePath::new(String::from(text))

@@ -5,7 +5,7 @@
 
 use std::path::{MAIN_SEPARATOR, Path};
 
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::source_path::SourcePath;
 
 // Where a platform path becomes the core's: `/` is the core's only separator, so
 // on Windows the core reads each `\` as one, while the path still shows as it

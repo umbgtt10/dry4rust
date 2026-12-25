@@ -6,15 +6,15 @@
 use alloc::string::String;
 use core::fmt::Write as _;
 
-use crate::analysis::Analysis;
 use crate::cli::cli_error::CliError;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
-use crate::cli::suppression::baseline_file::BaselineFile;
-use crate::cli::suppression::baseline_file_writer::BaselineFileWriter;
-use crate::config::Config;
-use crate::source_path::SourcePath;
-use crate::traits::baseline_store::BaselineStore;
+use crate::detection::analysis::Analysis;
+use crate::detection::suppression::baseline_file::BaselineFile;
+use crate::detection::suppression::baseline_file_writer::BaselineFileWriter;
+use crate::detection::suppression::baseline_store::BaselineStore;
+use crate::input::config::Config;
+use crate::input::source_path::SourcePath;
 
 /// `baseline`: record the duplication that is already there.
 ///
@@ -57,7 +57,7 @@ impl<'a> BaselineCommand<'a> {
     /// entries already listed, so they still reach stdout ahead of the error.
     pub fn run(&self) -> CliResult<CommandOutcome> {
         let path = BaselineFile::baseline_path(self.root, self.config.baseline());
-        let recorded = BaselineFile::record(self.result);
+        let recorded = self.result.record_baseline();
 
         let mut out = String::new();
         for entry in recorded.entries() {

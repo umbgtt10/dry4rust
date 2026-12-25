@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 use dry4rust::cli::checking::ceiling::Ceiling;
-use dry4rust::threshold::Threshold;
+use dry4rust::input::threshold::Threshold;
 
 fn percent(value: f64) -> Threshold {
     Threshold::percent("a ceiling", value).expect("the test states a share of a hundred")

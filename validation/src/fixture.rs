@@ -3,14 +3,15 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::analysis::Analysis;
 use dry4rust::cli::ports::Ports;
-use dry4rust::cli::suppression::baseline_filter::BaselineFilter;
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
-use dry4rust::config::Config;
-use dry4rust::rust::rust_analyzer::RustAnalyzer;
-use dry4rust::scanner::Scanner;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::analysis::Analysis;
+use dry4rust::detection::suppression::baseline_filter::BaselineFilter;
+use dry4rust::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use dry4rust::input::config::Config;
+use dry4rust::input::config_reader::ConfigReader;
+use dry4rust::input::scanner::Scanner;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::rust::rust_analyzer::RustAnalyzer;
 use dry4rust_cli::system::json_baseline_store::JsonBaselineStore;
 use dry4rust_cli::system::portable_path::PortablePath;
 use dry4rust_cli::system::toml_config_source::TomlConfigSource;
@@ -81,15 +82,17 @@ impl Fixture {
     fn analysed_under(name: &str, sub_function: bool) -> (Config, Analysis) {
         let ports = Self::ports();
         let root = Self::root_of(&Self::path(name));
-        let config = Config::load(ports.config, &root)
+        let config = ConfigReader::new(ports.config)
+            .load(&root)
             .expect("the fixture configuration is in range")
             .with_sub_function(sub_function);
         let files = ports
             .sources
             .source_files(&Scanner::new(root))
             .expect("the fixture lists");
-        let ignore_file =
-            IgnoreFile::load(ports.ignore, config.root()).expect("the fixture's ignore file reads");
+        let ignore_file = IgnoreFileReader::new(ports.ignore)
+            .load(config.root())
+            .expect("the fixture's ignore file reads");
         let baseline = BaselineFilter::load(ports.baseline, &config)
             .expect("the fixture names no baseline it lacks");
         let result = Analysis::analyze(

@@ -3,13 +3,13 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::code_unit::CodeUnit;
-use dry4rust::code_unit_kind::CodeUnitKind;
-use dry4rust::fingerprint::Fingerprint;
-use dry4rust::groups::duplicate_group::DuplicateGroup;
-use dry4rust::node::node_kind::NodeKind;
-use dry4rust::node::normalized_node::NormalizedNode;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::groups::duplicate_group::DuplicateGroup;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::node::fingerprint::Fingerprint;
+use dry4rust::parsing::node::node_kind::NodeKind;
+use dry4rust::parsing::node::normalized_node::NormalizedNode;
+use dry4rust::parsing::units::code_unit::CodeUnit;
+use dry4rust::parsing::units::code_unit_kind::CodeUnitKind;
 
 pub struct DuplicateGroupFixture;
 

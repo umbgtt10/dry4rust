@@ -6,7 +6,7 @@
 use alloc::format;
 use alloc::string::String;
 
-use crate::threshold::Threshold;
+use crate::input::threshold::Threshold;
 
 /// One limit `check` measures a result against, and the sentence it produces
 /// when the result exceeds it.

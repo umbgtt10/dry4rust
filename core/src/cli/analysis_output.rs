@@ -6,18 +6,19 @@
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use crate::analysis::Analysis;
-use crate::analyzer::LanguageAnalyzer;
 use crate::cli::cli_error::CliError;
 use crate::cli::cli_error::CliResult;
 use crate::cli::cli_overrides::CliOverrides;
 use crate::cli::ports::Ports;
-use crate::cli::suppression::baseline_filter::BaselineFilter;
-use crate::cli::suppression::ignore_file::IgnoreFile;
-use crate::config::Config;
-use crate::error::Error;
-use crate::scanner::Scanner;
-use crate::source_path::SourcePath;
+use crate::detection::analysis::Analysis;
+use crate::detection::suppression::baseline_filter::BaselineFilter;
+use crate::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use crate::input::config::Config;
+use crate::input::config_reader::ConfigReader;
+use crate::input::error::Error;
+use crate::input::scanner::Scanner;
+use crate::input::source_path::SourcePath;
+use crate::parsing::units::analyzer::LanguageAnalyzer;
 
 /// Everything one analysis run produces: the configuration it ran under and
 /// what it found.
@@ -59,7 +60,7 @@ impl AnalysisOutput {
             return Err(CliError::NoSourceFiles(config.root().clone()));
         }
 
-        let ignore_file = IgnoreFile::load(ports.ignore, config.root())?;
+        let ignore_file = IgnoreFileReader::new(ports.ignore).load(config.root())?;
         let baseline = BaselineFilter::load(ports.baseline, &config)?;
         let result = Analysis::analyze(
             analyzer,
@@ -133,7 +134,8 @@ impl AnalysisOutput {
         root: &SourcePath,
         overrides: &CliOverrides,
     ) -> CliResult<Config> {
-        Config::load(ports.config, root)
+        ConfigReader::new(ports.config)
+            .load(root)
             .and_then(|config| overrides.apply_to(config))
             .map_err(|e| CliError::InvalidConfig(e.to_string()))
     }

@@ -3,7 +3,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::detection::suppression::baseline_file::BaselineFile;
 use serde::{Deserialize, Serialize};
 
 use crate::system::baseline_entry_record::BaselineEntryRecord;

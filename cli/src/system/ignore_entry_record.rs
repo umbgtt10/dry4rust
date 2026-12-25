@@ -3,7 +3,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::cli::suppression::ignore_entry::IgnoreEntry;
+use dry4rust::detection::suppression::ignore_entry::IgnoreEntry;
 use serde::{Deserialize, Serialize};
 
 /// One entry of `.dry4rust-ignore.toml` as the file spells it: the two optional

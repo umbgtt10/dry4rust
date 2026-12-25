@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::common::group;
-use dry4rust::cli::suppression::baseline_entry::BaselineEntry;
-use dry4rust::cli::suppression::baseline_kind::BaselineKind;
+use dry4rust::detection::suppression::baseline_entry::BaselineEntry;
+use dry4rust::detection::suppression::baseline_kind::BaselineKind;
 use dry4rust_cli::system::baseline_entry_record::BaselineEntryRecord;
 use serde_json::from_str;
 

@@ -6,8 +6,9 @@
 use crate::support::in_memory_ignore_store::InMemoryIgnoreStore;
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::ignore_command::IgnoreCommand;
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::suppression::ignore_file::IgnoreFile;
+use dry4rust::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use dry4rust::input::source_path::SourcePath;
 
 fn root() -> SourcePath {
     SourcePath::new(String::from("/p"))
@@ -47,7 +48,8 @@ fn run_over_the_same_fingerprint_twice_records_it_once() {
 
     // Assert
     assert_eq!(
-        IgnoreFile::load(&store, &root())
+        IgnoreFileReader::new(&store)
+            .load(&root())
             .expect("the file just written reads")
             .ignore()
             .len(),
@@ -71,7 +73,9 @@ fn run_records_the_fingerprint_with_the_reason_it_was_given() {
     .expect("a valid fingerprint is accepted");
 
     // Assert
-    let ignore_file = IgnoreFile::load(&store, &root()).expect("the file just written reads");
+    let ignore_file = IgnoreFileReader::new(&store)
+        .load(&root())
+        .expect("the file just written reads");
     assert_eq!(ignore_file.ignore().len(), 1);
     assert_eq!(ignore_file.ignore()[0].fingerprint, "deadbeef12345678");
     assert_eq!(

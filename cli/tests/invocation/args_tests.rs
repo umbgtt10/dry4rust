@@ -5,8 +5,8 @@
 
 use clap::Parser;
 use dry4rust::cli::command::Command;
-use dry4rust::config::Config;
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::config::Config;
+use dry4rust::input::source_path::SourcePath;
 use dry4rust_cli::invocation::args::Args;
 use dry4rust_cli::invocation::output_format::OutputFormat;
 use std::path::Path;

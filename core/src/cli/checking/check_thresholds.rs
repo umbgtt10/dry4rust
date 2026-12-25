@@ -3,8 +3,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::error::Result;
-use crate::threshold::Threshold;
+use crate::input::error::Result;
+use crate::input::threshold::Threshold;
 
 /// The four ceilings `check` measures a result against.
 ///
@@ -30,7 +30,7 @@ impl CheckThresholds {
     ///
     /// # Errors
     ///
-    /// Returns [`crate::error::Error::InvalidConfig`] naming the flag whose
+    /// Returns [`crate::input::error::Error::InvalidConfig`] naming the flag whose
     /// value is not a share of a hundred.
     pub fn new(
         max_exact: Option<usize>,

@@ -9,8 +9,8 @@ use std::io::Error;
 use std::io::ErrorKind;
 use std::path::Path;
 
-use dry4rust::source_path::SourcePath;
-use dry4rust::storage_failure::StorageFailure;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::input::storage_failure::StorageFailure;
 
 // One file on disk, read, written and removed with what the platform says
 // turned into the core's storage failure: a file that is not there is

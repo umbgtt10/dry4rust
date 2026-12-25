@@ -3,9 +3,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use dry4rust::cli::output::reporter::Reporter;
 use dry4rust::cli::output::text_reporter::TextReporter;
-use dry4rust::source_path::SourcePath;
-use dry4rust::traits::reporter::Reporter;
+use dry4rust::input::source_path::SourcePath;
 
 use crate::system::json_reporter::JsonReporter;
 
