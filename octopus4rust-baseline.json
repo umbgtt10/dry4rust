@@ -1,0 +1,11 @@
+{
+  "bodies": [
+    {
+      "crossings": 2,
+      "file": "core/src/command_dispatcher.rs",
+      "knot": 8,
+      "name": "CommandDispatcher"
+    }
+  ],
+  "version": 1
+}

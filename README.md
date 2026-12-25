@@ -471,8 +471,9 @@ the same way on Windows, Linux and macOS:
 
 ```sh
 just stage1   # fmt, clippy under -D warnings across all targets, tests
-just stage2   # technology-free core, stern4rust, cargo-shear, dry4rust on itself,
-              # crap4rust, twin4rust, iceberg4rust, cargo-deny
+just stage2   # technology-free core, stern4rust, cargo-shear, octopus4rust,
+              # mudball4rust, dry4rust on itself, crap4rust, twin4rust,
+              # iceberg4rust, cargo-deny
 ```
 
 Stage 1 is cargo built-ins only, so it works on a fresh checkout with none of the
@@ -492,11 +493,13 @@ Its first gate keeps the core technology-free: core's manifest names only
 proc-macro2, syn and thiserror, its crate root carries `#![no_std]` and
 `#![forbid(unsafe_code)]`, and nothing under `core/src` or `core/tests` reaches
 the file system, a process, the environment or stdout. Its third gate is
-`cargo shear`, every declared dependency used; its fourth is dry4rust run on
-itself: this checkout's binary, built from source rather than installed, once
-over `core/src` and `cli/src` -- the tests, the corpus, `validation/` and
-`xtask/` excluded by path -- with zero ceilings against
-`dry4rust-baseline.json`, at a floor of 25 AST nodes. A tool that enforces a
+`cargo shear`, every declared dependency used; then `cargo octopus4rust`, no
+struct tangling its injected collaborators beyond `octopus4rust-baseline.json`,
+and `cargo mudball4rust`, the dependency DAG; then dry4rust run on itself: this
+checkout's binary, built from source rather than installed, once over
+`core/src` and `cli/src` -- the tests, the corpus, `validation/` and `xtask/`
+excluded by path -- with zero ceilings against `dry4rust-baseline.json`, at a
+floor of 25 AST nodes. A tool that enforces a
 check it does not pass is not worth installing. It needs nothing beyond cargo,
 which is why it is not in the table below. Its last gate is `cargo deny`: the
 dependencies' advisories, licences and sources, checked last because the
@@ -512,6 +515,8 @@ Everything the two stages need, none of which ships with cargo:
 | `cargo-stern4rust` | `cargo install cargo-stern4rust` | stage 2 |
 | `cargo-grout4rust` | `cargo install cargo-grout4rust` | stage 2 |
 | `cargo-shuck4rust` | `cargo install cargo-shuck4rust` | stage 2 |
+| `cargo-octopus4rust` | `cargo install cargo-octopus4rust` | stage 2 |
+| `cargo-mudball4rust` | `cargo install cargo-mudball4rust` | stage 2 |
 | `cargo-crap4rust` | `cargo install cargo-crap4rust` | stage 2 |
 | `cargo-twin4rust` | `cargo install cargo-twin4rust` | stage 2 |
 | `cargo-iceberg4rust` | `cargo install cargo-iceberg4rust` | stage 2 |

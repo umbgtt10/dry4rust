@@ -71,6 +71,11 @@ beside. The binary behaves as before.
   against `mudball4rust-baseline.json`, which holds the figures and no
   offence.
 
+- **Stage 2 gates the octopus structs**, on serge4rust 0.3.7: `cargo
+  octopus4rust` runs after cargo-shear and before mudball4rust, over every
+  member, against `octopus4rust-baseline.json`, which records the one body at
+  a threshold, `CommandDispatcher` (knot 8).
+
 ### Added
 - `SubUnit::into_code_unit(parent)`, the code unit a sub-unit is inside the
   function it was found in -- the conversion `Analysis` made inline.

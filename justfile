@@ -33,9 +33,9 @@ stage1:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# The technology-free core, house rules, unused dependencies, the dependency
-# DAG, duplication, CRAP, mirrored tests, file risk and the dependencies'
-# advisories, licences and sources, run in that order. The core's gate runs first because its fix moves
+# The technology-free core, house rules, unused dependencies, the octopus
+# structs, the dependency DAG, duplication, CRAP, mirrored tests, file risk and
+# the dependencies' advisories, licences and sources, run in that order. The core's gate runs first because its fix moves
 # code into cli; stern runs next because its corrections are renames, file moves
 # and directory splits: a layout it is about to reject is one the others would
 # have measured for nothing. cargo-deny runs last: the advisory database can turn
