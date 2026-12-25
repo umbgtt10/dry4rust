@@ -3,7 +3,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::fingerprint::Fingerprint;
+use dry4rust::parsing::node::fingerprint::Fingerprint;
 use validation::duplicate_group_fixture::DuplicateGroupFixture;
 
 #[test]

@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::common::source_path;
-use dry4rust::storage_failure::StorageFailure;
+use dry4rust::input::storage_failure::StorageFailure;
 use dry4rust_cli::system::disk_file::DiskFile;
 use std::fs;
 use tempfile::TempDir;

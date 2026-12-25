@@ -5,14 +5,14 @@
 
 use crate::common::group;
 use crate::common::result_with;
-use dry4rust::analysis::Analysis;
 use dry4rust::cli::check_command::CheckCommand;
 use dry4rust::cli::checking::check_thresholds::CheckThresholds;
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::cli_error::CliResult;
 use dry4rust::cli::output::text_reporter::TextReporter;
-use dry4rust::config::Config;
-use dry4rust::groups::duplication_stats::DuplicationStats;
+use dry4rust::detection::analysis::Analysis;
+use dry4rust::detection::groups::duplication_stats::DuplicationStats;
+use dry4rust::input::config::Config;
 use std::collections::BTreeSet;
 
 fn checked(exact: usize, thresholds: &CheckThresholds) -> (CliResult, String) {

@@ -229,7 +229,7 @@ each became a struct in a file of its own with a mirrored test file --
 move is the one taken here: split the function.
 
 `iceberg4rust` runs at 10 rather than the default, and that one is a real bound
--- the worst file, `core/src/rust/code_unit_extractor.rs`, is 8.55 on
+-- the worst file, `core/src/parsing/rust/code_unit_extractor.rs`, is 8.55 on
 cargo-iceberg4rust 0.5.0.
 
 cargo-deny runs **last**, and is the one gate that can turn red with nothing
@@ -300,11 +300,12 @@ checkout.
 `core` touches no technology, so mutation testing it needs nothing but its own
 tests: `.cargo/mutants.toml` scopes cargo-mutants to `core/src`, and each mutant
 runs `dry4rust-core`'s tests only. What the core needs from the machine is a
-trait in `core/src/traits/` -- `SourceTree`, `ConfigSource`, `IgnoreStore`,
-`BaselineStore`, which travel together in `cli::ports::Ports`, and `Reporter` --
-with an in-memory fake under `core/tests/support/`, an adapter in
-`cli/src/system/`, and the adapters composed in `cli`'s `EntryPoint`, the one
-place that prints. A new need takes the same three steps. Paths in the core are
+trait beside the records it names -- `SourceTree` and `ConfigSource` in
+`core/src/input/`, `IgnoreStore` and `BaselineStore` in
+`core/src/detection/suppression/`, which travel together in
+`cli::ports::Ports`, and `Reporter` in `core/src/cli/output/` -- with an
+in-memory fake under `core/tests/support/`, an adapter in `cli/src/system/`,
+and the adapters composed in `cli`'s `EntryPoint`, the one place that prints. A new need takes the same three steps. Paths in the core are
 `SourcePath`s with `/` as their only separator, converted by `cli` at the edge;
 the formats the files are written in, TOML and JSON, are cli's, over records of
 its own. The rules about those files stay in the core: which file wins, what a

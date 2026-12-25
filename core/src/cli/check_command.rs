@@ -5,16 +5,16 @@
 
 use alloc::vec::Vec;
 
-use crate::analysis::Analysis;
 use crate::cli::checking::ceiling::Ceiling;
 use crate::cli::checking::check_thresholds::CheckThresholds;
 use crate::cli::cli_error::CliError;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::output::check_breach::CheckBreach;
-use crate::config::Config;
-use crate::groups::duplicate_group::DuplicateGroup;
-use crate::traits::reporter::Reporter;
+use crate::cli::output::reporter::Reporter;
+use crate::detection::analysis::Analysis;
+use crate::detection::groups::duplicate_group::DuplicateGroup;
+use crate::input::config::Config;
 
 /// `check`: the summary, then a non-zero exit if any ceiling is breached.
 ///

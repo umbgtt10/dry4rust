@@ -9,9 +9,9 @@ use core::error::Error;
 use core::fmt;
 
 use crate::cli::output::render_failure::RenderFailure;
-use crate::error::Error as AnalysisError;
-use crate::source_path::SourcePath;
-use crate::storage_failure::StorageFailure;
+use crate::input::error::Error as AnalysisError;
+use crate::input::source_path::SourcePath;
+use crate::input::storage_failure::StorageFailure;
 
 /// Errors returned by CLI command functions.
 #[derive(Debug)]

@@ -6,7 +6,6 @@
 use alloc::string::String;
 use alloc::string::ToString;
 
-use crate::analyzer::LanguageAnalyzer;
 use crate::cli::analysis_output::AnalysisOutput;
 use crate::cli::baseline_command::BaselineCommand;
 use crate::cli::check_command::CheckCommand;
@@ -19,11 +18,12 @@ use crate::cli::command::Command;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::ignore_command::IgnoreCommand;
 use crate::cli::ignored_command::IgnoredCommand;
+use crate::cli::output::reporter::Reporter;
 use crate::cli::ports::Ports;
 use crate::cli::report_command::ReportCommand;
 use crate::cli::stats_command::StatsCommand;
-use crate::source_path::SourcePath;
-use crate::traits::reporter::Reporter;
+use crate::input::source_path::SourcePath;
+use crate::parsing::units::analyzer::LanguageAnalyzer;
 
 /// Routes a parsed [`Command`] to the type that serves it.
 ///

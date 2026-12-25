@@ -3,10 +3,10 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::scanner::Scanner;
-use dry4rust::source_path::SourcePath;
-use dry4rust::storage_failure::StorageFailure;
-use dry4rust::traits::source_tree::SourceTree;
+use dry4rust::input::scanner::Scanner;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::input::source_tree::SourceTree;
+use dry4rust::input::storage_failure::StorageFailure;
 use std::collections::BTreeMap;
 
 // A source tree held in memory, walked in path order. `None` marks a file that

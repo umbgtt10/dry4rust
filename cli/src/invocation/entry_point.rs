@@ -13,8 +13,8 @@ use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::command_outcome::CommandOutcome;
 use dry4rust::cli::ports::Ports;
 use dry4rust::command_dispatcher::CommandDispatcher;
-use dry4rust::rust::rust_analyzer::RustAnalyzer;
-use dry4rust::storage_failure::StorageFailure;
+use dry4rust::input::storage_failure::StorageFailure;
+use dry4rust::parsing::rust::rust_analyzer::RustAnalyzer;
 
 use crate::invocation::args::Args;
 use crate::system::json_baseline_store::JsonBaselineStore;

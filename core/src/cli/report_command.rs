@@ -3,11 +3,11 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::analysis::Analysis;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::output::report::Report;
-use crate::traits::reporter::Reporter;
+use crate::cli::output::reporter::Reporter;
+use crate::detection::analysis::Analysis;
 
 /// `report`: the summary followed by every group that survived filtering.
 ///

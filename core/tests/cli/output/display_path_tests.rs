@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 use dry4rust::cli::output::display_path::DisplayPath;
-use dry4rust::source_path::SourcePath;
+use dry4rust::input::source_path::SourcePath;
 
 #[test]
 fn of_outside_its_base_falls_back_to_the_whole_path() {

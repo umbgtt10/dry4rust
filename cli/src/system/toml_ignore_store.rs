@@ -3,10 +3,10 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
-use dry4rust::source_path::SourcePath;
-use dry4rust::storage_failure::StorageFailure;
-use dry4rust::traits::ignore_store::IgnoreStore;
+use dry4rust::detection::suppression::ignore_file::IgnoreFile;
+use dry4rust::detection::suppression::ignore_store::IgnoreStore;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::input::storage_failure::StorageFailure;
 use toml::de::Error;
 use toml::from_str;
 use toml::to_string_pretty;

@@ -19,4 +19,3 @@ pub mod output;
 pub mod ports;
 pub mod report_command;
 pub mod stats_command;
-pub mod suppression;

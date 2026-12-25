@@ -8,14 +8,15 @@ use crate::common::source_path;
 use dry4rust::cli::cleanup_command::CleanupCommand;
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::ignore_command::IgnoreCommand;
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
-use dry4rust::cli::suppression::ignore_file_writer::IgnoreFileWriter;
-use dry4rust::fingerprint::Fingerprint;
-use dry4rust::node::literal_kind::LiteralKind;
-use dry4rust::node::node_kind::NodeKind;
-use dry4rust::node::normalized_node::NormalizedNode;
-use dry4rust::storage_failure::StorageFailure;
-use dry4rust::traits::ignore_store::IgnoreStore;
+use dry4rust::detection::suppression::ignore_file::IgnoreFile;
+use dry4rust::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use dry4rust::detection::suppression::ignore_file_writer::IgnoreFileWriter;
+use dry4rust::detection::suppression::ignore_store::IgnoreStore;
+use dry4rust::input::storage_failure::StorageFailure;
+use dry4rust::parsing::node::fingerprint::Fingerprint;
+use dry4rust::parsing::node::literal_kind::LiteralKind;
+use dry4rust::parsing::node::node_kind::NodeKind;
+use dry4rust::parsing::node::normalized_node::NormalizedNode;
 use dry4rust_cli::system::toml_ignore_store::TomlIgnoreStore;
 use std::fs;
 use std::path::Path;
@@ -195,7 +196,8 @@ fn save_of_an_emptied_file_takes_it_away_rather_than_writing_an_empty_list() {
     IgnoreFileWriter::new(&TomlIgnoreStore::new())
         .save(&suppressing(&[(fp, None)]), &source_path(tmp.path()))
         .expect("the first save writes it");
-    let (emptied, _) = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+    let (emptied, _) = IgnoreFileReader::new(&TomlIgnoreStore::new())
+        .load(&source_path(tmp.path()))
         .expect("the file just written reads")
         .without(&fp.to_hex());
 
@@ -226,7 +228,8 @@ fn save_then_load_returns_what_was_recorded() {
     IgnoreFileWriter::new(&TomlIgnoreStore::new())
         .save(&ignore, &source_path(tmp.path()))
         .unwrap();
-    let loaded = IgnoreFile::load(&TomlIgnoreStore::new(), &source_path(tmp.path()))
+    let loaded = IgnoreFileReader::new(&TomlIgnoreStore::new())
+        .load(&source_path(tmp.path()))
         .expect("the file just written reads");
 
     // Assert

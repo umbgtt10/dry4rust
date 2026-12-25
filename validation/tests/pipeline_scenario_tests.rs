@@ -5,11 +5,10 @@
 
 use dry4rust::cli::analysis_output::AnalysisOutput;
 use dry4rust::cli::cli_overrides::CliOverrides;
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
-use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
-use dry4rust::config::Config;
-use dry4rust::rust::rust_analyzer::RustAnalyzer;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::suppression::baseline_file_writer::BaselineFileWriter;
+use dry4rust::input::config::Config;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::rust::rust_analyzer::RustAnalyzer;
 use std::fs;
 use tempfile::TempDir;
 use validation::fixture::Fixture;
@@ -56,7 +55,7 @@ fn produce_ignoring_baseline_reports_what_produce_would_have_suppressed() {
     let judged = PipelineScenario::produced(tmp.path(), &CliOverrides::default());
     BaselineFileWriter::new(Fixture::ports().baseline)
         .save(
-            &BaselineFile::record(judged.result()),
+            &judged.result().record_baseline(),
             &Fixture::root_of(&tmp.path().join("dry4rust-baseline.json")),
         )
         .expect("the baseline is written");

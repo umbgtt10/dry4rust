@@ -3,7 +3,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
+use dry4rust::detection::suppression::ignore_file::IgnoreFile;
 use serde::{Deserialize, Serialize};
 
 use crate::system::ignore_entry_record::IgnoreEntryRecord;

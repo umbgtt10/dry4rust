@@ -3,8 +3,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use dry4rust::cli::suppression::ignore_entry::IgnoreEntry;
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
+use dry4rust::detection::suppression::ignore_entry::IgnoreEntry;
+use dry4rust::detection::suppression::ignore_file::IgnoreFile;
 use dry4rust_cli::system::ignore_document::IgnoreDocument;
 use toml::from_str;
 

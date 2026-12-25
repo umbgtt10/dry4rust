@@ -8,23 +8,10 @@
 // rewriting unrelated tests.
 #![allow(clippy::assert_is_empty)]
 
-pub mod analysis_tests;
 pub mod cli;
-pub mod code_unit_kind_tests;
 pub mod command_dispatcher_tests;
 pub mod common;
-pub mod config_tests;
-pub mod file_config_tests;
-pub mod fingerprint_tests;
-pub mod groups;
-pub mod line_span_tests;
-pub mod node;
-pub mod rust;
-pub mod scanner_tests;
-pub mod source_path_tests;
-pub mod stable_hasher_tests;
-pub mod storage_failure_tests;
-pub mod sub_unit_extractor_tests;
-pub mod sub_unit_tests;
+pub mod detection;
+pub mod input;
+pub mod parsing;
 pub mod support;
-pub mod threshold_tests;

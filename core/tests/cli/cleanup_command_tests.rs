@@ -7,8 +7,8 @@ use crate::common::result_with;
 use crate::support::in_memory_ignore_store::InMemoryIgnoreStore;
 use dry4rust::cli::cleanup_command::CleanupCommand;
 use dry4rust::cli::ignore_command::IgnoreCommand;
-use dry4rust::cli::suppression::ignore_file::IgnoreFile;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::suppression::ignore_file::IgnoreFile;
+use dry4rust::input::source_path::SourcePath;
 
 fn cleaned(dry_run: bool) -> (InMemoryIgnoreStore, String) {
     let store = InMemoryIgnoreStore::new();

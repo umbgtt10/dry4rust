@@ -4,9 +4,9 @@
 // SPDX-License-Identifier: MIT
 
 use crate::common::source_path;
-use dry4rust::scanner::Scanner;
-use dry4rust::storage_failure::StorageFailure;
-use dry4rust::traits::source_tree::SourceTree;
+use dry4rust::input::scanner::Scanner;
+use dry4rust::input::source_tree::SourceTree;
+use dry4rust::input::storage_failure::StorageFailure;
 use dry4rust_cli::system::walkdir_source_tree::WalkdirSourceTree;
 use std::fs;
 use std::path::Path;
@@ -27,8 +27,8 @@ fn create_test_tree(dir: &Path) {
 #[cfg(target_os = "linux")]
 mod not_utf8 {
     use crate::common::source_path;
-    use dry4rust::scanner::Scanner;
-    use dry4rust::traits::source_tree::SourceTree;
+    use dry4rust::input::scanner::Scanner;
+    use dry4rust::input::source_tree::SourceTree;
     use dry4rust_cli::system::walkdir_source_tree::WalkdirSourceTree;
     use std::ffi::OsStr;
     use std::fs;

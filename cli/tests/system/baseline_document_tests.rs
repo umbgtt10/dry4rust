@@ -5,18 +5,19 @@
 
 use crate::common::group;
 use crate::common::result_with;
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
+use dry4rust::detection::suppression::baseline_file::BaselineFile;
 use dry4rust_cli::system::baseline_document::BaselineDocument;
 
 #[test]
 fn from_a_recording_and_back_keeps_its_version_and_every_entry() {
     // Arrange
-    let recorded = BaselineFile::record(&result_with(
+    let recorded = result_with(
         vec![group(0x11, &["a", "b"])],
         vec![group(0x22, &["c", "d"])],
         vec![],
         vec![],
-    ));
+    )
+    .record_baseline();
 
     // Act
     let back = BaselineFile::from(BaselineDocument::from(&recorded));

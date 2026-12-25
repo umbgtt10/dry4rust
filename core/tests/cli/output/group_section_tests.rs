@@ -5,9 +5,9 @@
 
 use crate::common::group;
 use dry4rust::cli::output::group_section::GroupSection;
-use dry4rust::code_unit::CodeUnit;
-use dry4rust::groups::duplicate_group::DuplicateGroup;
-use dry4rust::source_path::SourcePath;
+use dry4rust::detection::groups::duplicate_group::DuplicateGroup;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::parsing::units::code_unit::CodeUnit;
 
 fn parented(name: &str, parent: &str) -> DuplicateGroup {
     let base = group(0x11, &[name]);

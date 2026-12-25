@@ -8,9 +8,9 @@ use alloc::string::String;
 use core::fmt::Write as _;
 
 use crate::cli::output::display_path::DisplayPath;
-use crate::code_unit::CodeUnit;
-use crate::groups::duplicate_group::DuplicateGroup;
-use crate::source_path::SourcePath;
+use crate::detection::groups::duplicate_group::DuplicateGroup;
+use crate::input::source_path::SourcePath;
+use crate::parsing::units::code_unit::CodeUnit;
 
 /// One headed section of a text report, and how the groups under it read.
 ///

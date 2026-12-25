@@ -4,9 +4,10 @@
 // SPDX-License-Identifier: MIT
 
 use crate::common::source_path;
-use dry4rust::config::Config;
-use dry4rust::source_path::SourcePath;
-use dry4rust::threshold::Threshold;
+use dry4rust::input::config::Config;
+use dry4rust::input::config_reader::ConfigReader;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::input::threshold::Threshold;
 use dry4rust_cli::system::toml_config_source::TomlConfigSource;
 use std::fs;
 use tempfile::TempDir;
@@ -24,7 +25,8 @@ fn config_with_exclude_tests() {
         ",
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -42,7 +44,8 @@ fn config_with_min_lines() {
         ",
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -61,7 +64,8 @@ fn config_with_percentage_thresholds() {
         ",
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -87,7 +91,8 @@ fn config_with_thresholds() {
         ",
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -119,7 +124,8 @@ fn dry4rust_toml_overrides_cargo_toml() {
         ",
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -150,7 +156,8 @@ fn file_config_reads_every_key_a_file_can_state() {
     .unwrap();
 
     // Act
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -195,7 +202,8 @@ fn load_from_cargo_toml_metadata() {
         "#,
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -216,7 +224,8 @@ fn load_from_dry4rust_toml() {
         "#,
     )
     .unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -229,7 +238,8 @@ fn load_from_dry4rust_toml() {
 fn load_no_config_files() {
     // Arrange & Act
     let tmp = TempDir::new().unwrap();
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("every value is in range");
 
     // Assert
@@ -244,7 +254,7 @@ fn load_over_a_dry4rust_toml_it_cannot_read_names_the_file() {
     let file = source_path(tmp.path()).join("dry4rust.toml");
 
     // Act
-    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+    let outcome = ConfigReader::new(&TomlConfigSource::new()).load(&source_path(tmp.path()));
 
     // Assert
     let message = outcome
@@ -268,7 +278,7 @@ fn load_over_a_manifest_that_is_not_toml_names_it_and_what_the_parser_said() {
         .to_string();
 
     // Act
-    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+    let outcome = ConfigReader::new(&TomlConfigSource::new()).load(&source_path(tmp.path()));
 
     // Assert
     assert_eq!(
@@ -290,7 +300,7 @@ fn load_over_a_negative_percentage_ceiling_is_rejected() {
     .unwrap();
 
     // Act
-    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+    let outcome = ConfigReader::new(&TomlConfigSource::new()).load(&source_path(tmp.path()));
 
     // Assert
     let message = outcome
@@ -313,7 +323,7 @@ fn load_over_a_similarity_threshold_above_one_names_the_field_and_the_value() {
     .unwrap();
 
     // Act
-    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+    let outcome = ConfigReader::new(&TomlConfigSource::new()).load(&source_path(tmp.path()));
 
     // Assert
     let message = outcome
@@ -337,7 +347,7 @@ fn load_over_an_unparseable_file_names_the_file_and_what_the_parser_said() {
         .to_string();
 
     // Act
-    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+    let outcome = ConfigReader::new(&TomlConfigSource::new()).load(&source_path(tmp.path()));
 
     // Assert
     assert_eq!(
@@ -364,7 +374,7 @@ fn load_over_package_metadata_of_the_wrong_type_names_the_manifest() {
     let manifest = source_path(tmp.path()).join("Cargo.toml");
 
     // Act
-    let outcome = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()));
+    let outcome = ConfigReader::new(&TomlConfigSource::new()).load(&source_path(tmp.path()));
 
     // Assert
     let message = outcome
@@ -389,7 +399,8 @@ fn package_metadata_of_a_manifest_without_the_table_states_nothing() {
     .unwrap();
 
     // Act
-    let config = Config::load(&TomlConfigSource::new(), &source_path(tmp.path()))
+    let config = ConfigReader::new(&TomlConfigSource::new())
+        .load(&source_path(tmp.path()))
         .expect("nothing stated is always in range");
 
     // Assert

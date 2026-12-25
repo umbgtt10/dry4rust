@@ -6,7 +6,7 @@
 use crate::fixture::Fixture;
 use dry4rust::cli::analysis_output::AnalysisOutput;
 use dry4rust::cli::cli_overrides::CliOverrides;
-use dry4rust::rust::rust_analyzer::RustAnalyzer;
+use dry4rust::parsing::rust::rust_analyzer::RustAnalyzer;
 use std::path::Path;
 
 pub struct PipelineScenario;

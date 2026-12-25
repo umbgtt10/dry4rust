@@ -5,9 +5,9 @@
 
 use dry4rust::cli::cli_error::CliError;
 use dry4rust::cli::output::render_failure::RenderFailure;
-use dry4rust::error::Error as AnalysisError;
-use dry4rust::source_path::SourcePath;
-use dry4rust::storage_failure::StorageFailure;
+use dry4rust::input::error::Error as AnalysisError;
+use dry4rust::input::source_path::SourcePath;
+use dry4rust::input::storage_failure::StorageFailure;
 use std::error::Error;
 
 #[test]

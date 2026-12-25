@@ -79,6 +79,14 @@ analysed under a name it does not have, and on Windows an exclusion pattern
 matches with either separator. `suppression/` moved under the core's `cli/` so
 the ports fit within `directory-subfolder-count`.
 
+Amended 2026-12-25: the ports left `core/src/traits/`. A folder of ports names
+the records of every layer and is reached from every layer, so it closes a loop
+that cargo-mudball4rust refuses; each port now sits beside the records it names
+-- `SourceTree` and `ConfigSource` in `input/`, `IgnoreStore` and
+`BaselineStore` in `detection/suppression/`, `Reporter` in `cli/output/` -- and
+`suppression/` left the core's `cli/` for `detection/`. The three steps a new
+need takes are unchanged.
+
 ## Enforcement
 
 The "Technology-free core" gate, first in stage 2: core's manifest names only

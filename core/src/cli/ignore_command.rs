@@ -10,11 +10,11 @@ use alloc::vec;
 use crate::cli::cli_error::CliError;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
-use crate::cli::suppression::ignore_file::IgnoreFile;
-use crate::cli::suppression::ignore_file_writer::IgnoreFileWriter;
-use crate::fingerprint::Fingerprint;
-use crate::source_path::SourcePath;
-use crate::traits::ignore_store::IgnoreStore;
+use crate::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use crate::detection::suppression::ignore_file_writer::IgnoreFileWriter;
+use crate::detection::suppression::ignore_store::IgnoreStore;
+use crate::input::source_path::SourcePath;
+use crate::parsing::node::fingerprint::Fingerprint;
 
 /// `ignore`: record one fingerprint as a duplicate that is meant to be there.
 pub struct IgnoreCommand<'a> {
@@ -51,11 +51,9 @@ impl<'a> IgnoreCommand<'a> {
     pub fn run(&self) -> CliResult<CommandOutcome> {
         let fingerprint = Fingerprint::from_hex(self.fingerprint)
             .ok_or_else(|| CliError::InvalidFingerprint(self.fingerprint.to_owned()))?;
-        let ignore_file = IgnoreFile::load(self.store, self.root)?.with_ignored(
-            &fingerprint,
-            self.reason.map(ToOwned::to_owned),
-            vec![],
-        );
+        let ignore_file = IgnoreFileReader::new(self.store)
+            .load(self.root)?
+            .with_ignored(&fingerprint, self.reason.map(ToOwned::to_owned), vec![]);
         IgnoreFileWriter::new(self.store).save(&ignore_file, self.root)?;
         Ok(CommandOutcome::succeeded(format!(
             "Added {} to ignore list.\n",

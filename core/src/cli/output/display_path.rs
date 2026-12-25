@@ -3,7 +3,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::source_path::SourcePath;
+use crate::input::source_path::SourcePath;
 
 /// How a reporter shows a file: relative to a base when it lies under one.
 pub struct DisplayPath;

@@ -9,9 +9,9 @@ use core::fmt::Write as _;
 use crate::cli::cli_error::CliResult;
 use crate::cli::command_outcome::CommandOutcome;
 use crate::cli::ignore_entry_line::IgnoreEntryLine;
-use crate::cli::suppression::ignore_file::IgnoreFile;
-use crate::source_path::SourcePath;
-use crate::traits::ignore_store::IgnoreStore;
+use crate::detection::suppression::ignore_file_reader::IgnoreFileReader;
+use crate::detection::suppression::ignore_store::IgnoreStore;
+use crate::input::source_path::SourcePath;
 
 /// `ignored`: list what the ignore file holds.
 pub struct IgnoredCommand<'a> {
@@ -32,7 +32,7 @@ impl<'a> IgnoredCommand<'a> {
     /// Returns [`crate::cli::cli_error::CliError::Analysis`] if the ignore file
     /// is there and cannot be read.
     pub fn run(&self) -> CliResult<CommandOutcome> {
-        let ignore_file = IgnoreFile::load(self.store, self.root)?;
+        let ignore_file = IgnoreFileReader::new(self.store).load(self.root)?;
         let mut out = String::new();
         if ignore_file.ignore().is_empty() {
             let _ = writeln!(out, "No ignored fingerprints.");

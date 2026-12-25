@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: MIT
 
 use dry4rust::cli::baseline_command::BaselineCommand;
-use dry4rust::cli::suppression::baseline_constants::FORMAT_VERSION;
-use dry4rust::cli::suppression::baseline_file::BaselineFile;
-use dry4rust::cli::suppression::baseline_file_writer::BaselineFileWriter;
-use dry4rust::cli::suppression::baseline_kind::BaselineKind;
-use dry4rust::config::Config;
+use dry4rust::detection::suppression::baseline_constants::FORMAT_VERSION;
+use dry4rust::detection::suppression::baseline_file_reader::BaselineFileReader;
+use dry4rust::detection::suppression::baseline_file_writer::BaselineFileWriter;
+use dry4rust::detection::suppression::baseline_kind::BaselineKind;
+use dry4rust::input::config::Config;
 use predicate::str;
 use predicates::prelude::*;
 use std::fs;
@@ -22,7 +22,7 @@ use validation::fixture::Fixture;
 fn admits_a_group_some_entry_recorded() {
     // Arrange
     let (_, result) = Fixture::analysed("exact_dupes");
-    let recorded = BaselineFile::record(&result);
+    let recorded = result.record_baseline();
     let already_there = result.exact_groups()[0].clone();
 
     // Act
@@ -36,7 +36,7 @@ fn admits_a_group_some_entry_recorded() {
 fn admits_nothing_a_group_it_never_saw() {
     // Arrange
     let (_, result) = Fixture::analysed("exact_dupes");
-    let recorded = BaselineFile::record(&result);
+    let recorded = result.record_baseline();
 
     // Act
     let admitted = recorded.admits(
@@ -156,7 +156,7 @@ fn is_empty_reports_a_recording_of_a_clean_codebase() {
     let (_, result) = Fixture::analysed("no_dupes");
 
     // Act
-    let recorded = BaselineFile::record(&result);
+    let recorded = result.record_baseline();
 
     // Assert
     assert!(recorded.is_empty());
@@ -182,8 +182,8 @@ fn record_orders_entries_so_an_unchanged_codebase_writes_an_unchanged_file() {
     let (_, result) = Fixture::analysed("mixed");
 
     // Act
-    let first = BaselineFile::record(&result);
-    let second = BaselineFile::record(&result);
+    let first = result.record_baseline();
+    let second = result.record_baseline();
 
     // Assert
     assert_eq!(
@@ -204,7 +204,7 @@ fn record_takes_every_group_the_result_holds() {
     let (_, result) = Fixture::analysed("exact_dupes");
 
     // Act
-    let recorded = BaselineFile::record(&result);
+    let recorded = result.record_baseline();
 
     // Assert
     assert_eq!(recorded.version(), FORMAT_VERSION);
@@ -258,11 +258,11 @@ fn run_outside_dry_run_writes_a_baseline_that_loads_back() {
 
     // Assert
     assert!(text.contains("Recorded 1 groups"), "{text}");
-    let written = BaselineFile::load(
-        Fixture::ports().baseline,
-        &Fixture::root_of(&tmp.path().join("dry4rust-baseline.json")),
-    )
-    .expect("what was written is what this build reads");
+    let written = BaselineFileReader::new(Fixture::ports().baseline)
+        .load(&Fixture::root_of(
+            &tmp.path().join("dry4rust-baseline.json"),
+        ))
+        .expect("what was written is what this build reads");
     assert_eq!(written.len(), 1);
 }
 
@@ -327,7 +327,7 @@ fn run_twice_records_the_same_groups_rather_than_emptying_the_file() {
 fn save_then_load_returns_what_was_recorded() {
     // Arrange
     let (_, result) = Fixture::analysed("exact_dupes");
-    let recorded = BaselineFile::record(&result);
+    let recorded = result.record_baseline();
     let tmp = TempDir::new().expect("temp dir");
     let path = tmp.path().join("nested").join("dry4rust-baseline.json");
 
@@ -335,7 +335,8 @@ fn save_then_load_returns_what_was_recorded() {
     BaselineFileWriter::new(Fixture::ports().baseline)
         .save(&recorded, &Fixture::root_of(&path))
         .expect("the baseline is written");
-    let read_back = BaselineFile::load(Fixture::ports().baseline, &Fixture::root_of(&path))
+    let read_back = BaselineFileReader::new(Fixture::ports().baseline)
+        .load(&Fixture::root_of(&path))
         .expect("and read back");
 
     // Assert

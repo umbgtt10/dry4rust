@@ -6,9 +6,9 @@
 use dry4rust::cli::output::check_breach::CheckBreach;
 use dry4rust::cli::output::render_failure::RenderFailure;
 use dry4rust::cli::output::report::Report;
-use dry4rust::groups::duplicate_group::DuplicateGroup;
-use dry4rust::groups::duplication_stats::DuplicationStats;
-use dry4rust::traits::reporter::Reporter;
+use dry4rust::cli::output::reporter::Reporter;
+use dry4rust::detection::groups::duplicate_group::DuplicateGroup;
+use dry4rust::detection::groups::duplication_stats::DuplicationStats;
 
 // A reporter that writes one line naming what it was handed, so a test can see
 // which document a command asked for and with how much in it.

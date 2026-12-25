@@ -10,11 +10,11 @@ use crate::cli::output::check_breach::CheckBreach;
 use crate::cli::output::group_section::GroupSection;
 use crate::cli::output::render_failure::RenderFailure;
 use crate::cli::output::report::Report;
+use crate::cli::output::reporter::Reporter;
 use crate::cli::output::thousands_separated::ThousandsSeparated;
-use crate::groups::duplicate_group::DuplicateGroup;
-use crate::groups::duplication_stats::DuplicationStats;
-use crate::source_path::SourcePath;
-use crate::traits::reporter::Reporter;
+use crate::detection::groups::duplicate_group::DuplicateGroup;
+use crate::detection::groups::duplication_stats::DuplicationStats;
+use crate::input::source_path::SourcePath;
 
 pub struct TextReporter {
     /// Base path for displaying relative paths.
