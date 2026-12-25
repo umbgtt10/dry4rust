@@ -1,0 +1,26 @@
+{
+  "figures": [
+    {
+      "nccd": 10.353878414881425,
+      "scope": "dry4rust-core"
+    },
+    {
+      "nccd": 3.150345867862443,
+      "scope": "cargo-dry4rust"
+    },
+    {
+      "nccd": 1.7971915697066219,
+      "scope": "validation"
+    },
+    {
+      "nccd": 1.8,
+      "scope": "xtask"
+    },
+    {
+      "nccd": 54.70789602291878,
+      "scope": "workspace"
+    }
+  ],
+  "findings": [],
+  "version": 1
+}

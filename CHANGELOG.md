@@ -66,6 +66,11 @@ beside. The binary behaves as before.
   Each does what it did; tests moved with the code they test, renamed where
   the function they call is, none was removed and no assertion changed.
 
+- **Stage 2 gates the dependency DAG**, on serge4rust 0.3.6: `cargo
+  mudball4rust` runs after cargo-shear and before dry4rust, over every member,
+  against `mudball4rust-baseline.json`, which holds the figures and no
+  offence.
+
 ### Added
 - `SubUnit::into_code_unit(parent)`, the code unit a sub-unit is inside the
   function it was found in -- the conversion `Analysis` made inline.

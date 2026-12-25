@@ -68,7 +68,7 @@ move more than the upgrade they are checking.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
 other code, rather than a script. Its gates come from serge4rust, the house's
-gates as a library, taken from crates.io as `serge4rust = "0.3.3"`, and so do
+gates as a library, taken from crates.io as `serge4rust = "0.3.6"`, and so do
 the stage that runs them, the command runner, the failures, the crap4rust
 report and the commit scoring. Each gate is a `Gate` implementation constructed
 against a `CommandRunner` trait, so the argument lists and the failure messages
@@ -77,8 +77,8 @@ which configures them with this repository's constants, and the one gate no
 other repository runs -- `DrySelfGate`, the self-run of this checkout's
 dry4rust, on serge4rust's traits and covered by `xtask`'s own tests. A gate
 that needs a change is changed in serge4rust and released, never patched in
-place here. It runs eight gates, in this order -- serge4rust's technology-free
-gate, six installed cargo subcommands and this checkout's own dry4rust, built
+place here. It runs eleven gates, in this order -- serge4rust's technology-free
+gate, nine installed cargo subcommands and this checkout's own dry4rust, built
 from source:
 
 | gate | asks |
@@ -88,6 +88,7 @@ from source:
 | `cargo grout4rust` | do the house design rules hold |
 | `cargo shuck4rust` | do the house test rules hold |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
+| `cargo mudball4rust` | does every dependency, between files and between crates, follow the folder tree as one DAG, and has no crate grown more entangled |
 | own duplication (`dry4rust`, from source) | did this change add duplicated code |
 | `cargo crap4rust` | is any function complex and untested |
 | `cargo twin4rust` | does every source file have a mirrored test file |
@@ -126,7 +127,23 @@ today is `proc-macro2`, declared for its `span-locations` feature: the code unit
 extractor reads line numbers from syn's spans, and only that feature gives a
 span its line. Pinned at 1.14.0, as CI installs it.
 
-dry4rust runs **fourth**, for the same reason stern4rust runs early: removing a duplicate moves code
+mudball4rust runs **fourth**, after cargo-shear, whose corrections drop
+dependencies it reads, and before dry4rust, for stern4rust's reason: its
+corrections are files moved between folders and functions moved between files.
+It reads every member, `xtask` too, and holds each import between a crate's
+files, and each dependency between the workspace's crates -- dev-dependencies
+included -- to one DAG that follows the folder tree: a subfolder never imports a
+file of a folder above it, and no folder's entries depend on each other in a
+loop. It ranks each crate and the workspace by NCCD, each file counted as its
+functions, and fails on an offence or a figure beyond
+`mudball4rust-baseline.json`. `core` reached zero offences when the gate arrived
+(2026-12-25), from 88: seven functions moved to the side of a loop that does the
+work, and the files moved into the four folders `docs/ARCHITECTURE.md` maps,
+each reaching only those before it. The baseline holds no offence, only the
+figures. Re-record it only to record figures lower:
+`cargo mudball4rust --write-baseline`.
+
+dry4rust runs **fifth**, for the same reason stern4rust runs early: removing a duplicate moves code
 between files, which changes what the three behind it measure. It is this
 checkout's dry4rust, run with `cargo run --bin cargo-dry4rust`, never an
 installed copy. A tool that enforces a check it does not pass is not worth
@@ -251,6 +268,7 @@ streamed output says which.
 `cargo install cargo-stern4rust`
 `cargo install cargo-grout4rust`
 `cargo install cargo-shuck4rust`
+`cargo install cargo-mudball4rust`
 `cargo install cargo-crap4rust`
 `cargo install cargo-twin4rust`
 `cargo install cargo-iceberg4rust`
