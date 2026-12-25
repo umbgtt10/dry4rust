@@ -185,13 +185,14 @@ ones, and at the same floor -- a baseline matches only at the floor it was
 recorded at:
 `cargo run --bin cargo-dry4rust -- dry4rust --path "$PWD" --exclude "$PWD/cli/tests" --exclude "$PWD/core/tests" --exclude "$PWD/fixture" --exclude "$PWD/validation" --exclude "$PWD/xtask" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
 
-All the house rules -- cargo-stern4rust 0.29.0's, cargo-grout4rust 0.2.0's and
+All the house rules -- cargo-stern4rust 0.29.0's, cargo-grout4rust 0.3.0's and
 cargo-shuck4rust 0.2.0's -- apply to every
 member -- `core`, `cli`, `validation` and `xtask` -- with nothing skipped,
 nothing selected, nothing baselined and nothing unconfigured. `stern4rust.toml`
 carries no `skip`, no `rules`, no `baseline` and no `[package.*]` section, and
-the report ends
-`baselined=0 ... rules_applied=40 rules_skipped=0 rules_unconfigured=0`.
+each tool's report ends
+`baselined=0 ... rules_applied=<n> rules_skipped=0 rules_unconfigured=0`, <n>
+being 21 for stern4rust, 14 for grout4rust and 8 for shuck4rust.
 `docs/header.txt` holds the four-line header every `.rs` file carries and
 `stern4rust.toml` names it -- in the config rather than the gate script, so a
 hand-run of `cargo stern4rust` checks exactly what the gate checks.
