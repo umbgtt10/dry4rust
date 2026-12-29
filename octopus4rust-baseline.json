@@ -3,7 +3,7 @@
     {
       "crossings": 2,
       "file": "core/src/command_dispatcher.rs",
-      "knot": 8,
+      "knot": 10,
       "name": "CommandDispatcher"
     }
   ],
